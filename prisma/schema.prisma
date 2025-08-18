@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"     // change to "sqlite" or "mysql" for local dev if you prefer
+  url      = env("DATABASE_URL")
+}
+
+enum ElectionStatus {
+  UPCOMING
+  ONGOING
+  COMPLETED
+}
+
+model Voter {
+  id               String   @id @default(uuid())
+  fullName         String
+  email            String?  @unique
+  phone            String?  @unique
+  voterIdentifier  String?  @unique    // optional system / government id
+  passwordHash     String?              // optional: kept for testing / fallback auth
+  fingerprintHash  String?              // Argon2 hash of biometric template (optional)
+  location         String?              // constituency / polling region
+  isRegistered     Boolean  @default(true)
+  hasVoted         Boolean  @default(false)
+  registeredAt     DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@map("voters")
+}
+
+model Candidate {
+  id         String   @id @default(uuid())
+  name       String
+  party      String?
+  manifesto  String?
+  photoUrl   String?             // optional pointer to candidate image
+  election   Election @relation(fields: [electionId], references: [id])
+  electionId String
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("candidates")
+  @@index([electionId])
+}
+
+model Election {
+  id            String         @id @default(uuid())
+  title         String
+  description   String?
+  startAt       DateTime
+  endAt         DateTime
+  status        ElectionStatus @default(UPCOMING)
+  blockchainRef String?        // optional: chain id / genesis hash / ledger reference
+  candidates    Candidate[]    
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("elections")
+  @@index([startAt, endAt])
+}

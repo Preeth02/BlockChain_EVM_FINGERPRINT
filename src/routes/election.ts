@@ -1,0 +1,82 @@
+import express from 'express';
+import prisma from '../prisma.js';
+import voterAuth from '../middleware/voterAuth.js';
+
+const router = express.Router();
+
+/** Create election */
+router.post('/', async (req, res) => {
+  try {
+    const { title, description, startAt, endAt } = req.body;
+    if (!title || !startAt || !endAt)
+      return res.status(400).json({ error: 'Missing fields' });
+
+    const created = await prisma.election.create({
+      data: {
+        title,
+        description,
+        startAt: new Date(startAt),
+        endAt: new Date(endAt),
+        status: 'UPCOMING',
+      },
+    });
+    res.status(201).json(created);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+/** Update election */
+router.put('/:id', async (req, res) => {
+  const { title, description, startAt, endAt, status } = req.body;
+  try {
+    const updated = await prisma.election.update({
+      where: { id: req.params.id },
+      data: {
+        title,
+        description,
+        startAt: startAt ? new Date(startAt) : undefined,
+        endAt: endAt ? new Date(endAt) : undefined,
+        status,
+      },
+    });
+    res.json(updated);
+  } catch (err) {
+    console.error(err);
+    res.status(400).json({ error: 'Update failed' });
+  }
+});
+
+/** Delete election */
+router.delete('/:id', async (req, res) => {
+  try {
+    await prisma.election.delete({ where: { id: req.params.id } });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(400).json({ error: 'Delete failed' });
+  }
+});
+
+/** Get one election */
+router.get('/:id', async (req, res) => {
+  const e = await prisma.election.findUnique({
+    where: { id: req.params.id },
+    include: { candidates: true },
+  });
+  if (!e) return res.status(404).json({ error: 'Not found' });
+  res.json(e);
+});
+
+/** Get candidates for election (protected) */
+router.get('/:id/candidates', voterAuth, async (req, res) => {
+  const electionId = req.params.id;
+  const election = await prisma.election.findUnique({ where: { id: electionId } });
+  if (!election) return res.status(404).json({ error: 'Election not found' });
+
+  const candidates = await prisma.candidate.findMany({ where: { electionId } });
+  res.json({ election: { id: election.id, title: election.title }, candidates });
+});
+
+export default router;
