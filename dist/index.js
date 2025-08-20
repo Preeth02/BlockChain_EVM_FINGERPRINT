@@ -67,17 +67,17 @@ let server;
         // 1. Start Ganache
         await startGanache();
         // 2. Init Blockchain service (connect Web3 + optionally deploy contract)
-        await BlockchainService.init(`http://127.0.0.1:${GANACHE_PORT}`, process.env.CONTRACT_ADDRESS, // Optional: if you have an existing contract address
-        "./artifacts/Voting.json" // Optional: ABI path (not used in current implementation)
-        );
-        console.log("Blockchain service initialized");
+        await BlockchainService.init(); // Remove the parameters that aren't accepted
+        console.log("✅ Blockchain service initialized");
         // 3. Start Express
         server = app.listen(PORT, () => {
-            console.log(`Server listening on http://localhost:${PORT} (env=${process.env.NODE_ENV ?? "development"})`);
+            console.log(`🚀 Server listening on http://localhost:${PORT} (env=${process.env.NODE_ENV ?? "development"})`);
+            console.log(`📊 Ganache blockchain running on http://localhost:${GANACHE_PORT}`);
+            console.log("🗳️ Voting system ready!");
         });
     }
     catch (err) {
-        console.error("Startup failed:", err);
+        console.error("❌ Startup failed:", err);
         process.exit(1);
     }
 })();

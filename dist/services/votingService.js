@@ -5,109 +5,75 @@ const prisma = new PrismaClient();
 export class VotingService {
     // Remove the constructor and blockchain service instance
     // We'll use the singleton pattern instead
+    async getBlockchainService() {
+        try {
+            return BlockchainService.getInstance();
+        }
+        catch (error) {
+            throw new Error("Blockchain service not available. Please ensure it is initialized.");
+        }
+    }
     async castVote(electionId, candidateId, voterId) {
         try {
-            // Get the blockchain service instance
             const blockchainService = BlockchainService.getInstance();
-            // 1. Validate election exists and is active
+            // 1. Election validation
             const election = await prisma.election.findUnique({
                 where: { id: electionId },
-                include: { candidates: true }
+                include: { candidates: true },
             });
-            if (!election) {
-                return { success: false, message: 'Election not found' };
-            }
-            if (election.status !== 'ONGOING') {
-                return { success: false, message: 'Election is not currently active' };
-            }
+            if (!election)
+                return { success: false, message: "Election not found" };
+            if (election.status !== "ONGOING")
+                return { success: false, message: "Election not active" };
             const now = new Date();
-            if (now < election.startAt || now > election.endAt) {
-                return { success: false, message: 'Election is not in voting period' };
-            }
-            // 2. Validate voter exists and hasn't voted
-            const voter = await prisma.voter.findUnique({
-                where: { id: voterId }
-            });
-            if (!voter) {
-                return { success: false, message: 'Voter not found' };
-            }
-            if (!voter.isRegistered) {
-                return { success: false, message: 'Voter is not registered' };
-            }
-            // Check if voter has already voted in this election
+            if (now < election.startAt || now > election.endAt)
+                return { success: false, message: "Election is not in voting period" };
+            // 2. Voter validation
+            const voter = await prisma.voter.findUnique({ where: { id: voterId } });
+            if (!voter)
+                return { success: false, message: "Voter not found" };
+            if (!voter.isRegistered)
+                return { success: false, message: "Voter is not registered" };
             const existingVote = await prisma.vote.findUnique({
-                where: {
-                    electionId_voterId: {
-                        electionId,
-                        voterId
-                    }
-                }
+                where: { electionId_voterId: { electionId, voterId } },
             });
-            if (existingVote) {
-                return { success: false, message: 'Voter has already voted in this election' };
-            }
-            // 3. Validate candidate exists for this election
+            if (existingVote)
+                return { success: false, message: "Voter already voted" };
+            // 3. Candidate validation
             const candidate = await prisma.candidate.findFirst({
-                where: {
-                    id: candidateId,
-                    electionId: electionId
-                }
+                where: { id: candidateId, electionId },
             });
-            if (!candidate) {
-                return { success: false, message: 'Candidate not found for this election' };
-            }
-            // 4. Cast vote on blockchain first
+            if (!candidate)
+                return { success: false, message: "Candidate not found" };
+            // 4. Blockchain vote
             const voteData = {
                 electionId,
                 candidateId,
                 voterId,
-                constituency: candidate.constituency || 'default'
+                constituency: candidate.constituency || "default",
             };
             const txHash = await blockchainService.castVoteOnChain(voteData);
-            // 5. Store vote in database as backup
+            // 5. DB vote
             const vote = await prisma.vote.create({
-                data: {
-                    electionId,
-                    candidateId,
-                    voterId,
-                    txHash,
-                    blockNumber: null // Will be updated when block is mined
-                },
+                data: { electionId, candidateId, voterId, txHash, blockNumber: null },
                 include: {
-                    voter: {
-                        select: {
-                            id: true,
-                            fullName: true,
-                            location: true
-                        }
-                    },
+                    voter: { select: { id: true, fullName: true, location: true } },
                     candidate: {
-                        select: {
-                            id: true,
-                            name: true,
-                            party: true,
-                            constituency: true
-                        }
-                    }
-                }
+                        select: { id: true, name: true, party: true, constituency: true },
+                    },
+                },
             });
-            // 6. Update voter status
             await prisma.voter.update({
                 where: { id: voterId },
-                data: { hasVoted: true }
+                data: { hasVoted: true },
             });
-            return {
-                success: true,
-                message: 'Vote cast successfully',
-                txHash,
-                vote
-            };
+            return { success: true, message: "Vote cast successfully", txHash, vote };
         }
         catch (error) {
-            console.error('Error casting vote:', error);
+            console.error("Error casting vote:", error);
             return {
                 success: false,
-                message: error instanceof Error ? error.message : 'Unknown error occurred'
+                message: error instanceof Error ? error.message : "Unknown error occurred",
             };
         }
     }
