@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"     // change to "sqlite" or "mysql" for local dev if you prefer
+  provider = "postgresql" // change to "sqlite" or "mysql" for local dev if you prefer
   url      = env("DATABASE_URL")
 }
 
@@ -14,18 +14,19 @@ enum ElectionStatus {
 }
 
 model Voter {
-  id               String   @id @default(uuid())
-  fullName         String
-  email            String?  @unique
-  phone            String?  @unique
-  voterIdentifier  String?  @unique    // optional system / government id
-  passwordHash     String?              // optional: kept for testing / fallback auth
-  fingerprintHash  String?              // Argon2 hash of biometric template (optional)
-  location         String?              // constituency / polling region
-  isRegistered     Boolean  @default(true)
-  hasVoted         Boolean  @default(false)
-  registeredAt     DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id              String   @id @default(uuid())
+  fullName        String
+  email           String?  @unique
+  phone           String?  @unique
+  voterIdentifier String?  @unique // optional system / government id
+  passwordHash    String? // optional: kept for testing / fallback auth
+  fingerprintHash String? // Argon2 hash of biometric template (optional)
+  location        String? // constituency / polling region
+  isRegistered    Boolean  @default(true)
+  hasVoted        Boolean  @default(false)
+  registeredAt    DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  Vote            Vote[]
 
   @@map("voters")
 }
@@ -35,15 +36,19 @@ model Candidate {
   name       String
   party      String?
   manifesto  String?
-  photoUrl   String?             // optional pointer to candidate image
+  photoUrl   String? // optional pointer to candidate image
   election   Election @relation(fields: [electionId], references: [id])
   electionId String
 
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  // NEW: constituency / region for grouping
+  constituency String? // e.g. "District A", "Ward 5"
 
-  @@map("candidates")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  Vote      Vote[]
+
   @@index([electionId])
+  @@map("candidates")
 }
 
 model Election {
@@ -53,12 +58,32 @@ model Election {
   startAt       DateTime
   endAt         DateTime
   status        ElectionStatus @default(UPCOMING)
-  blockchainRef String?        // optional: chain id / genesis hash / ledger reference
-  candidates    Candidate[]    
+  blockchainRef String? // optional: chain id / genesis hash / ledger reference
+  candidates    Candidate[]
 
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  @@map("elections")
   @@index([startAt, endAt])
+  @@map("elections")
+}
+
+model Vote {
+  id          String   @id @default(uuid())
+  electionId  String
+  candidateId String
+  voterId     String
+  txHash      String? // on-chain transaction hash (optional until tx confirms)
+  blockNumber Int? // optional helpful metadata
+  createdAt   DateTime @default(now())
+
+  // relations (optional: enables `include` in Prisma queries)
+  voter     Voter?     @relation(fields: [voterId], references: [id], onDelete: Cascade)
+  candidate Candidate? @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@unique([electionId, voterId]) // ensures a voter can only have one Vote record per election
+  @@index([electionId])
+  @@index([candidateId])
+  @@index([txHash])
+  @@map("votes")
 }

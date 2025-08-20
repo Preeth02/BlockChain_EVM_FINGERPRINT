@@ -1,35 +1,13 @@
-import { verifyVoterToken } from '../utils/jwt.js';
-import prisma from '../prisma.js';
-/**
- * Middleware to protect endpoints for voters.
- * Accepts:
- *  - Authorization: Bearer <jwt>  (preferred)
- * Future: accept other proof headers from Arduino (e.g. signed messages)
- */
-export default async function voterAuth(req, res, next) {
-    const auth = (req.headers.authorization || '').split(' ');
-    if (auth.length === 2 && auth[0] === 'Bearer') {
-        const token = auth[1];
-        const v = verifyVoterToken(token);
-        if (!v.ok)
-            return res.status(401).json({ error: 'Invalid or expired token' });
-        const voterId = v?.data.voterId;
-        // confirm voter exists and is registered
-        const voter = await prisma.voter.findUnique({ where: { id: voterId } });
-        if (!voter || !voter.isRegistered)
-            return res.status(403).json({ error: 'Not a registered voter' });
-        // attach voter info to request
-        req.voter = { id: voter.id, fullName: voter.fullName, hasVoted: voter.hasVoted, location: voter.location };
-        return next();
+import "dotenv/config";
+const ADMIN_SECRET = process.env.ADMIN_SECRET ?? "";
+export default function adminAuth(req, res, next) {
+    const header = req.headers["x-admin-secret"];
+    if (!ADMIN_SECRET) {
+        // If admin secret not configured, deny by default
+        return res.status(403).json({ error: "Admin endpoint disabled (no ADMIN_SECRET configured)" });
     }
-    // fallback: future-proof — allow header X-VOTER-ID for local dev (NOT for production)
-    const fallbackId = req.header('X-VOTER-ID');
-    if (fallbackId) {
-        const voter = await prisma.voter.findUnique({ where: { id: fallbackId } });
-        if (!voter || !voter.isRegistered)
-            return res.status(403).json({ error: 'Not a registered voter' });
-        req.voter = { id: voter.id, fullName: voter.fullName, hasVoted: voter.hasVoted, location: voter.location };
-        return next();
+    if (!header || header !== ADMIN_SECRET) {
+        return res.status(401).json({ error: "Unauthorized (invalid admin secret)" });
     }
-    return res.status(401).json({ error: 'Missing authorization' });
+    next();
 }

@@ -7,9 +7,10 @@ import cors from "cors";
 
 // dotenv.config();
 
-import voterRoutes from './routes/voter.js';         // create these route files separately
-import candidateRoutes from './routes/candidate.js';
-import electionRoutes from "./routes/election.js"
+import voterRoutes from "./routes/voter.js"; // create these route files separately
+import candidateRoutes from "./routes/candidate.js";
+import electionRoutes from "./routes/election.js";
+import votesRouter from "./routes/voting.js";
 // import authRoutes from './routes/';
 
 const app = express();
@@ -31,5 +32,6 @@ app.get("/health", (_req, res) =>
 app.use("/api/v1/voters", voterRoutes);
 app.use("/api/v1/candidates", candidateRoutes);
 app.use("/api/v1/elections", electionRoutes);
+app.use("/api/v1/votes", votesRouter); // voteRoutes has endpoints like /api/elections/:id/vote and /api/elections/:id/results
 
 export default app;

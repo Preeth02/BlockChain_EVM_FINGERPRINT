@@ -6,12 +6,12 @@ const router = express.Router();
 /** Create candidate */
 router.post('/', async (req, res) => {
   try {
-    const { name, party, manifesto, photoUrl, electionId } = req.body;
+    const { name, party, manifesto, photoUrl, electionId, constituency } = req.body;
     if (!name || !electionId)
       return res.status(400).json({ error: 'Missing required fields' });
 
     const created = await prisma.candidate.create({
-      data: { name, party, manifesto, photoUrl, electionId },
+      data: { name, party, manifesto, photoUrl, electionId, constituency },
     });
     res.status(201).json(created);
   } catch (err) {
@@ -23,10 +23,10 @@ router.post('/', async (req, res) => {
 /** Update candidate */
 router.put('/:id', async (req, res) => {
   try {
-    const { name, party, manifesto, photoUrl } = req.body;
+    const { name, party, manifesto, photoUrl, constituency } = req.body;
     const updated = await prisma.candidate.update({
       where: { id: req.params.id },
-      data: { name, party, manifesto, photoUrl },
+      data: { name, party, manifesto, photoUrl, constituency },
     });
     res.json(updated);
   } catch (err) {
