@@ -1,5 +1,5 @@
 import express from 'express';
-import argon2 from 'argon2';
+import bcrypt from 'bcryptjs';
 import prisma from '../prisma.js';
 import { signVoterToken } from '../utils/jwt.js';
 import { nanoid } from 'nanoid';
@@ -7,8 +7,7 @@ import { nanoid } from 'nanoid';
 const router = express.Router();
 
 /**
- * Register a voter
- * body: { fullName, email?, phone?, location?, fingerprintTemplate?, password? }
+ * Register a voter with fingerprint support
  */
 router.post('/', async (req, res) => {
   try {
@@ -16,8 +15,8 @@ router.post('/', async (req, res) => {
     if (!fullName) return res.status(400).json({ error: 'fullName required' });
 
     const voterIdentifier = `VOTER-${nanoid(10)}`;
-    const fingerprintHash = fingerprintTemplate ? await argon2.hash(fingerprintTemplate) : null;
-    const passwordHash = password ? await argon2.hash(password) : null;
+    const fingerprintHash = fingerprintTemplate ? await bcrypt.hash(fingerprintTemplate, 12) : null;
+    const passwordHash = password ? await bcrypt.hash(password, 12) : null;
 
     const created = await prisma.voter.create({
       data: {
@@ -46,8 +45,38 @@ router.post('/', async (req, res) => {
 });
 
 /**
+ * Get fingerprint templates for authentication
+ */
+router.get('/fingerprint-templates', async (req, res) => {
+  try {
+    const voters = await prisma.voter.findMany({
+      where: { 
+        isRegistered: true,
+        fingerprintHash: { not: null }
+      },
+      select: { 
+        id: true, 
+        voterIdentifier: true,
+        fingerprintHash: true 
+      },
+    });
+
+    // Return templates in format expected by fingerprint service
+    const templates = voters.map(voter => ({
+      user_id: voter.id,
+      voter_identifier: voter.voterIdentifier,
+      template: voter.fingerprintHash // In practice, you'd decrypt/process this
+    }));
+
+    return res.json({ templates });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+/**
  * Verify voter (biometric or password)
- * body: { fingerprintTemplate?, password?, email? }
  */
 router.post('/verify', async (req, res) => {
   try {
@@ -67,14 +96,14 @@ router.post('/verify', async (req, res) => {
 
       if (fingerprintTemplate) {
         for (const v of voters) {
-          if (v.fingerprintHash && await argon2.verify(v.fingerprintHash, fingerprintTemplate)) {
+          if (v.fingerprintHash && await bcrypt.compare(fingerprintTemplate, v.fingerprintHash)) {
             voter = await prisma.voter.findUnique({ where: { id: v.id } });
             break;
           }
         }
       } else if (password) {
         for (const v of voters) {
-          if (v.passwordHash && await argon2.verify(v.passwordHash, password)) {
+          if (v.passwordHash && await bcrypt.compare(password, v.passwordHash)) {
             voter = await prisma.voter.findUnique({ where: { id: v.id } });
             break;
           }

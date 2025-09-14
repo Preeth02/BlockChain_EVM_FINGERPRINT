@@ -5,17 +5,18 @@ import { BlockchainService } from "../blockchain/blockChainService.js";
 const prisma = new PrismaClient();
 
 export class VotingService {
-  // Remove the constructor and blockchain service instance
-  // We'll use the singleton pattern instead
+  private static blockchainService: BlockchainService | null = null;
 
- private async getBlockchainService(): Promise<BlockchainService> {
-    try {
-      return BlockchainService.getInstance();
-    } catch (error) {
-      throw new Error(
-        "Blockchain service not available. Please ensure it is initialized."
-      );
+  private async getBlockchainService(): Promise<BlockchainService> {
+    if (!VotingService.blockchainService) {
+      try {
+        VotingService.blockchainService = await BlockchainService.init();
+      } catch (error) {
+        console.error("Failed to initialize blockchain service:", error);
+        throw new Error("Blockchain service not available. Please ensure it is initialized.");
+      }
     }
+    return VotingService.blockchainService;
   }
 
   async castVote(
@@ -24,7 +25,7 @@ export class VotingService {
     voterId: string
   ): Promise<{ success: boolean; message: string; txHash?: string; vote?: any }> {
     try {
-      const blockchainService = BlockchainService.getInstance();
+      const blockchainService = await this.getBlockchainService();
 
       // 1. Election validation
       const election = await prisma.election.findUnique({
@@ -94,14 +95,13 @@ export class VotingService {
     }
   }
 
-
   async getElectionResults(electionId: string): Promise<{
     success: boolean;
     results?: any;
     message?: string;
   }> {
     try {
-      const blockchainService = BlockchainService.getInstance();
+      const blockchainService = await this.getBlockchainService();
       
       // Get results from blockchain (primary source)
       const blockchainResults = await blockchainService.getElectionResults(electionId);
@@ -189,7 +189,7 @@ export class VotingService {
     message?: string;
   }> {
     try {
-      const blockchainService = BlockchainService.getInstance();
+      const blockchainService = await this.getBlockchainService();
       
       const election = await prisma.election.findUnique({
         where: { id: electionId },
@@ -244,7 +244,7 @@ export class VotingService {
     txHash?: string;
   }> {
     try {
-      const blockchainService = BlockchainService.getInstance();
+      const blockchainService = await this.getBlockchainService();
       
       const election = await prisma.election.findUnique({
         where: { id: electionId },
@@ -297,7 +297,7 @@ export class VotingService {
     txHash?: string;
   }> {
     try {
-      const blockchainService = BlockchainService.getInstance();
+      const blockchainService = await this.getBlockchainService();
       
       const txHash = await blockchainService.endElection(electionId);
 
@@ -324,7 +324,7 @@ export class VotingService {
 
   async getBlockchainStats(): Promise<any> {
     try {
-      const blockchainService = BlockchainService.getInstance();
+      const blockchainService = await this.getBlockchainService();
       return await blockchainService.getBlockchainStats();
     } catch (error) {
       console.error('Error getting blockchain stats:', error);
@@ -338,7 +338,7 @@ export class VotingService {
     message: string;
   }> {
     try {
-      const blockchainService = BlockchainService.getInstance();
+      const blockchainService = await this.getBlockchainService();
       
       // Get vote from database
       const dbVote = await prisma.vote.findUnique({

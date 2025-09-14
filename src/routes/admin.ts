@@ -1,10 +1,15 @@
-// import express from "express";
-// import { registerAdmin } from "../controllers/adminController.js";
+// src/routes/admin.ts
+import express from "express";
+import { AdminController } from "../controllers/adminControllers.js";
+import adminAuth from "../middleware/adminAuth.js";
 
+const router = express.Router();
+const adminController = new AdminController();
 
-// const router = express.Router();
+// Public routes
+router.post("/login", adminController.login.bind(adminController));
 
-// // Register admin on blockchain
-// router.post("/register-on-chain", registerAdmin);
+// Protected routes
+router.get("/dashboard/stats", adminAuth, adminController.getDashboardStats.bind(adminController));
 
-// export default router;
+export default router;

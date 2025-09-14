@@ -1,8 +1,10 @@
+// src/routes/candidate.ts
 import express from 'express';
 import prisma from '../prisma.js';
+import adminAuth from '../middleware/adminAuth.js';
 const router = express.Router();
-/** Create candidate */
-router.post('/', async (req, res) => {
+/** Create candidate (Admin only) */
+router.post('/', adminAuth, async (req, res) => {
     try {
         const { name, party, manifesto, photoUrl, electionId, constituency } = req.body;
         if (!name || !electionId)
@@ -17,8 +19,8 @@ router.post('/', async (req, res) => {
         res.status(500).json({ error: 'Server error' });
     }
 });
-/** Update candidate */
-router.put('/:id', async (req, res) => {
+/** Update candidate (Admin only) */
+router.put('/:id', adminAuth, async (req, res) => {
     try {
         const { name, party, manifesto, photoUrl, constituency } = req.body;
         const updated = await prisma.candidate.update({
@@ -32,8 +34,8 @@ router.put('/:id', async (req, res) => {
         res.status(400).json({ error: 'Update failed' });
     }
 });
-/** Delete candidate */
-router.delete('/:id', async (req, res) => {
+/** Delete candidate (Admin only) */
+router.delete('/:id', adminAuth, async (req, res) => {
     try {
         await prisma.candidate.delete({ where: { id: req.params.id } });
         res.json({ ok: true });
@@ -43,16 +45,63 @@ router.delete('/:id', async (req, res) => {
         res.status(400).json({ error: 'Delete failed' });
     }
 });
-/** Get candidate by id */
+/** Get candidate by id (Public) */
 router.get('/:id', async (req, res) => {
     const c = await prisma.candidate.findUnique({ where: { id: req.params.id } });
     if (!c)
         return res.status(404).json({ error: 'Not found' });
     res.json(c);
 });
-/** Get all candidates */
+/** Get all candidates (Public) */
 router.get('/', async (_req, res) => {
-    const all = await prisma.candidate.findMany();
-    res.json(all);
+    try {
+        const all = await prisma.candidate.findMany({
+            include: {
+                election: {
+                    select: {
+                        id: true,
+                        title: true,
+                        status: true
+                    }
+                },
+                _count: {
+                    select: {
+                        Vote: true
+                    }
+                }
+            }
+        });
+        res.json(all);
+    }
+    catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+/** Get candidates by election and constituency (Public) */
+router.get('/election/:electionId/constituency/:constituency', async (req, res) => {
+    try {
+        const { electionId, constituency } = req.params;
+        const candidates = await prisma.candidate.findMany({
+            where: {
+                electionId,
+                constituency
+            },
+            include: {
+                election: {
+                    select: {
+                        id: true,
+                        title: true,
+                        status: true
+                    }
+                }
+            }
+        });
+        res.json(candidates);
+    }
+    catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Server error' });
+    }
 });
 export default router;

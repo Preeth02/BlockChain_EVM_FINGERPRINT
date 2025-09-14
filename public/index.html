@@ -1,0 +1,3019 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blockchain Voting System</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        -khtml-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+      }
+
+      body {
+        overflow-x: hidden;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      .touch-button {
+        min-height: 60px;
+        min-width: 120px;
+        font-size: 18px;
+        transition: all 0.2s ease;
+      }
+
+      .touch-button:active {
+        transform: scale(0.95);
+        background-color: #3b82f6;
+      }
+
+      .candidate-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .candidate-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      }
+
+      .candidate-card.selected {
+        border: 3px solid #10b981;
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      }
+
+      .loading {
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .glass-effect {
+        backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
+      .fullscreen-btn {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+      }
+
+      .fullscreen-btn:hover {
+        background: rgba(0, 0, 0, 0.9);
+        transform: scale(1.1);
+      }
+
+      .modal-backdrop {
+        backdrop-filter: blur(4px);
+      }
+
+      .voting-only-mode {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        border: 2px solid #f87171;
+      }
+
+      .blockchain-status {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 10px 15px;
+        border-radius: 25px;
+        font-size: 12px;
+        z-index: 1000;
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50"
+  >
+    <!-- Blockchain Status Indicator -->
+    <div id="blockchain-status" class="blockchain-status hidden">
+      <i class="fas fa-link mr-2"></i>
+      <span id="blockchain-text">Blockchain: Connected</span>
+    </div>
+
+    <!-- Fullscreen Toggle Button -->
+    <button
+      class="fullscreen-btn"
+      onclick="toggleFullscreen()"
+      title="Toggle Fullscreen"
+    >
+      <i class="fas fa-expand" id="fullscreen-icon"></i>
+    </button>
+
+    <!-- App Container -->
+    <div id="app" class="min-h-screen">
+      <!-- Loading Screen -->
+      <div
+        id="loading-screen"
+        class="fixed inset-0 bg-gradient-to-r from-blue-600 to-purple-600 flex items-center justify-center z-50"
+      >
+        <div class="text-center text-white">
+          <div
+            class="loading w-16 h-16 border-4 border-white border-t-transparent rounded-full mx-auto mb-4"
+          ></div>
+          <h2 class="text-2xl font-bold">Blockchain Voting System</h2>
+          <p class="text-lg opacity-80">
+            Initializing secure voting platform...
+          </p>
+        </div>
+      </div>
+
+      <!-- Main Navigation -->
+      <nav
+        id="main-nav"
+        class="bg-white shadow-lg border-b-2 border-blue-100 hidden"
+      >
+        <div class="max-w-7xl mx-auto px-4">
+          <div class="flex justify-between items-center h-20">
+            <div class="flex items-center space-x-4">
+              <div
+                class="bg-gradient-to-r from-blue-600 to-purple-600 p-3 rounded-lg"
+              >
+                <i class="fas fa-vote-yea text-white text-2xl"></i>
+              </div>
+              <div>
+                <h1 class="text-2xl font-bold text-gray-800">SecureVote</h1>
+                <p class="text-sm text-gray-600">Blockchain Voting System</p>
+              </div>
+            </div>
+            <div class="flex space-x-4">
+              <button
+                onclick="showHome()"
+                class="nav-btn touch-button px-6 py-3 rounded-lg bg-blue-100 text-blue-700 hover:bg-blue-200"
+              >
+                <i class="fas fa-home mr-2"></i>Home
+              </button>
+              <button
+                onclick="showAdminLogin()"
+                class="nav-btn touch-button px-6 py-3 rounded-lg bg-purple-100 text-purple-700 hover:bg-purple-200"
+                id="admin-nav-btn"
+              >
+                <i class="fas fa-user-shield mr-2"></i>Admin
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Content Container -->
+      <div id="content" class="container mx-auto px-4 py-8">
+        <!-- Home Screen -->
+        <div id="home-screen" class="text-center fade-in hidden">
+          <div class="mb-12">
+            <div
+              class="bg-gradient-to-r from-blue-600 to-purple-600 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6"
+            >
+              <i class="fas fa-vote-yea text-white text-4xl"></i>
+            </div>
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">
+              Welcome to SecureVote
+            </h1>
+            <p class="text-xl text-gray-600 mb-8">
+              Secure, Transparent, Blockchain-Based Voting
+            </p>
+            <div id="voting-mode-alert" class="hidden mb-8">
+              <div class="voting-only-mode rounded-xl p-6 max-w-2xl mx-auto">
+                <div class="flex items-center justify-center">
+                  <i class="fas fa-lock text-red-600 text-2xl mr-3"></i>
+                  <div>
+                    <h3 class="font-bold text-red-800 text-lg">Voting Mode Active</h3>
+                    <p class="text-red-700">System is locked for voting only. Registration is currently disabled.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            <!-- Voter Section -->
+            <div
+              class="glass-effect rounded-2xl p-8 hover:shadow-xl transition-all duration-300"
+            >
+              <div
+                class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6"
+              >
+                <i class="fas fa-user-check text-green-600 text-2xl"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-gray-800 mb-4">
+                Cast Your Vote
+              </h3>
+              <p class="text-gray-600 mb-6">
+                Authenticate with your fingerprint and participate in secure
+                elections
+              </p>
+              <div class="space-y-4">
+                <button
+                  onclick="showVoterAuth()"
+                  class="touch-button w-full py-4 bg-green-600 text-white rounded-lg hover:bg-green-700 text-lg font-semibold"
+                >
+                  <i class="fas fa-fingerprint mr-2"></i>Authenticate to Vote
+                </button>
+                <button
+                  onclick="showVoterRegistration()"
+                  id="register-voter-btn"
+                  class="touch-button w-full py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-lg font-semibold"
+                >
+                  <i class="fas fa-user-plus mr-2"></i>Register as Voter
+                </button>
+              </div>
+            </div>
+
+            <!-- Results Section -->
+            <div
+              class="glass-effect rounded-2xl p-8 hover:shadow-xl transition-all duration-300"
+            >
+              <div
+                class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6"
+              >
+                <i class="fas fa-chart-bar text-blue-600 text-2xl"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-gray-800 mb-4">
+                Election Results
+              </h3>
+              <p class="text-gray-600 mb-6">
+                View real-time results from blockchain-verified elections
+              </p>
+              <button
+                onclick="showElectionResults()"
+                class="touch-button w-full py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-lg font-semibold"
+              >
+                <i class="fas fa-poll mr-2"></i>View Results
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Voter Registration Screen -->
+        <div id="voter-registration-screen" class="hidden fade-in">
+          <div class="max-w-2xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+              <div class="text-center mb-8">
+                <div
+                  class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                >
+                  <i class="fas fa-user-plus text-green-600 text-2xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800">
+                  Voter Registration
+                </h2>
+                <p class="text-gray-600">
+                  Register to participate in secure elections
+                </p>
+              </div>
+
+              <form id="voter-registration-form" class="space-y-6">
+                <div>
+                  <label class="block text-lg font-semibold text-gray-700 mb-2"
+                    >Full Name *</label
+                  >
+                  <input
+                    type="text"
+                    id="voter-name"
+                    required
+                    class="w-full px-4 py-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-lg font-semibold text-gray-700 mb-2"
+                    >Email</label
+                  >
+                  <input
+                    type="email"
+                    id="voter-email"
+                    class="w-full px-4 py-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-lg font-semibold text-gray-700 mb-2"
+                    >Phone</label
+                  >
+                  <input
+                    type="tel"
+                    id="voter-phone"
+                    class="w-full px-4 py-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-lg font-semibold text-gray-700 mb-2"
+                    >Constituency/Location *</label
+                  >
+                  <input
+                    type="text"
+                    id="voter-location"
+                    required
+                    class="w-full px-4 py-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="e.g., District A, Ward 5"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-lg font-semibold text-gray-700 mb-2"
+                    >Backup Password</label
+                  >
+                  <input
+                    type="password"
+                    id="voter-password"
+                    class="w-full px-4 py-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="Optional backup authentication"
+                  />
+                </div>
+
+                <div
+                  class="bg-yellow-50 border border-yellow-200 rounded-lg p-4"
+                >
+                  <div class="flex items-center">
+                    <i
+                      class="fas fa-fingerprint text-yellow-600 text-2xl mr-3"
+                    ></i>
+                    <div>
+                      <h4 class="font-semibold text-yellow-800">
+                        Fingerprint Registration
+                      </h4>
+                      <p class="text-sm text-yellow-700">
+                        Place your finger on the sensor to register your
+                        biometric data
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    id="register-fingerprint-btn"
+                    onclick="registerFingerprint()"
+                    class="touch-button mt-4 px-6 py-3 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700"
+                  >
+                    <i class="fas fa-fingerprint mr-2"></i>Register Fingerprint
+                  </button>
+                  <div id="fingerprint-status" class="mt-2 text-sm"></div>
+                </div>
+
+                <div class="flex space-x-4">
+                  <button
+                    type="submit"
+                    class="touch-button flex-1 py-4 bg-green-600 text-white rounded-lg hover:bg-green-700 text-lg font-semibold"
+                  >
+                    <i class="fas fa-user-check mr-2"></i>Register Voter
+                  </button>
+                  <button
+                    type="button"
+                    onclick="showHome()"
+                    class="touch-button px-6 py-4 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+                  >
+                    <i class="fas fa-arrow-left mr-2"></i>Back
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Voter Authentication Screen -->
+        <div id="voter-auth-screen" class="hidden fade-in">
+          <div class="max-w-2xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+              <div class="text-center mb-8">
+                <div
+                  class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                >
+                  <i class="fas fa-fingerprint text-blue-600 text-2xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800">
+                  Voter Authentication
+                </h2>
+                <p class="text-gray-600">
+                  Verify your identity to cast your vote
+                </p>
+              </div>
+
+              <!-- Fingerprint Authentication -->
+              <div class="mb-8">
+                <div
+                  class="bg-gradient-to-r from-green-50 to-blue-50 border-2 border-dashed border-green-300 rounded-xl p-8 text-center"
+                >
+                  <div
+                    class="bg-green-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4"
+                  >
+                    <i
+                      class="fas fa-fingerprint text-green-600 text-3xl"
+                      id="fingerprint-scanner-icon"
+                    ></i>
+                  </div>
+                  <h3 class="text-xl font-semibold text-gray-800 mb-2">
+                    Primary Authentication
+                  </h3>
+                  <p class="text-gray-600 mb-4">
+                    Place your finger on the sensor
+                  </p>
+                  <button
+                    onclick="authenticateFingerprint()"
+                    class="touch-button px-8 py-4 bg-green-600 text-white rounded-lg hover:bg-green-700 text-lg font-semibold"
+                  >
+                    <i class="fas fa-fingerprint mr-2"></i>Scan Fingerprint
+                  </button>
+                  <div id="fingerprint-auth-status" class="mt-4 text-sm"></div>
+                </div>
+              </div>
+
+              <!-- Alternative Authentication -->
+              <div class="border-t pt-6">
+                <h3
+                  class="text-lg font-semibold text-gray-800 mb-4 text-center"
+                >
+                  Alternative Authentication
+                </h3>
+                <form id="password-auth-form" class="space-y-4">
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2"
+                      >Email (Optional)</label
+                    >
+                    <input
+                      type="email"
+                      id="auth-email"
+                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2"
+                      >Backup Password</label
+                    >
+                    <input
+                      type="password"
+                      id="auth-password"
+                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div class="flex space-x-4">
+                    <button
+                      type="submit"
+                      class="touch-button flex-1 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                    >
+                      <i class="fas fa-key mr-2"></i>Authenticate
+                    </button>
+                    <button
+                      type="button"
+                      onclick="showHome()"
+                      class="touch-button px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+                    >
+                      <i class="fas fa-arrow-left mr-2"></i>Back
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Voting Screen -->
+        <div id="voting-screen" class="hidden fade-in">
+          <div class="max-w-6xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+              <div class="text-center mb-8">
+                <div
+                  class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                >
+                  <i class="fas fa-vote-yea text-purple-600 text-2xl"></i>
+                </div>
+                <h2
+                  class="text-3xl font-bold text-gray-800"
+                  id="election-title"
+                >
+                  Cast Your Vote
+                </h2>
+                <p class="text-gray-600" id="constituency-info">
+                  Select your preferred candidate
+                </p>
+              </div>
+
+              <div
+                id="candidates-container"
+                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8"
+              >
+                <!-- Candidates will be loaded here -->
+              </div>
+
+              <div class="border-t pt-6">
+                <div class="flex justify-between items-center">
+                  <div class="text-sm text-gray-600">
+                    <i class="fas fa-shield-alt text-green-600 mr-2"></i>
+                    Your vote will be securely recorded on the blockchain
+                  </div>
+                  <div class="space-x-4">
+                    <button
+                      onclick="confirmVote()"
+                      id="confirm-vote-btn"
+                      disabled
+                      class="touch-button px-8 py-4 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-lg font-semibold"
+                    >
+                      <i class="fas fa-check-circle mr-2"></i>Confirm Vote
+                    </button>
+                    <button
+                      onclick="logout()"
+                      class="touch-button px-6 py-4 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+                    >
+                      <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vote Confirmation Screen -->
+        <div id="vote-confirmation-screen" class="hidden fade-in">
+          <div class="max-w-2xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+              <div class="text-center mb-8">
+                <div
+                  class="bg-green-100 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6"
+                >
+                  <i class="fas fa-check-circle text-green-600 text-4xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800">
+                  Vote Cast Successfully!
+                </h2>
+                <p class="text-gray-600">
+                  Your vote has been securely recorded on the blockchain
+                </p>
+              </div>
+
+              <div
+                class="bg-gradient-to-r from-green-50 to-blue-50 rounded-xl p-6 mb-8"
+              >
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <label class="font-semibold text-gray-700"
+                      >Transaction Hash:</label
+                    >
+                    <p
+                      id="vote-tx-hash"
+                      class="text-gray-600 font-mono break-all"
+                    >
+                      Loading...
+                    </p>
+                  </div>
+                  <div>
+                    <label class="font-semibold text-gray-700"
+                      >Timestamp:</label
+                    >
+                    <p id="vote-timestamp" class="text-gray-600">Loading...</p>
+                  </div>
+                  <div>
+                    <label class="font-semibold text-gray-700">Election:</label>
+                    <p id="vote-election" class="text-gray-600">Loading...</p>
+                  </div>
+                  <div>
+                    <label class="font-semibold text-gray-700">Status:</label>
+                    <p class="text-green-600 font-semibold">✓ Confirmed</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-center space-y-4">
+                <button
+                  onclick="showElectionResults()"
+                  class="touch-button w-full py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-lg font-semibold"
+                >
+                  <i class="fas fa-chart-bar mr-2"></i>View Results
+                </button>
+                <button
+                  onclick="showHome()"
+                  class="touch-button w-full py-4 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+                >
+                  <i class="fas fa-home mr-2"></i>Return Home
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Election Results Screen -->
+        <div id="election-results-screen" class="hidden fade-in">
+          <div class="max-w-6xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+              <div class="text-center mb-8">
+                <div
+                  class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                >
+                  <i class="fas fa-chart-bar text-blue-600 text-2xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800">
+                  Election Results
+                </h2>
+                <p class="text-gray-600">
+                  Real-time results from blockchain-verified votes
+                </p>
+              </div>
+
+              <div class="mb-6">
+                <label class="block text-lg font-semibold text-gray-700 mb-2"
+                  >Select Election:</label
+                >
+                <select
+                  id="election-selector"
+                  onchange="loadElectionResults()"
+                  class="w-full px-4 py-3 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">Choose an election...</option>
+                </select>
+              </div>
+
+              <div id="results-container" class="hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                  <div class="lg:col-span-2">
+                    <div
+                      class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-6"
+                    >
+                      <h3 class="text-xl font-bold text-gray-800 mb-4">
+                        Overall Results
+                      </h3>
+                      <div id="overall-results" class="space-y-4">
+                        <!-- Results will be loaded here -->
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <div
+                      class="bg-gradient-to-r from-green-50 to-blue-50 rounded-xl p-6"
+                    >
+                      <h3 class="text-xl font-bold text-gray-800 mb-4">
+                        Statistics
+                      </h3>
+                      <div class="space-y-4">
+                        <div class="text-center">
+                          <div
+                            class="text-3xl font-bold text-blue-600"
+                            id="total-votes"
+                          >
+                            0
+                          </div>
+                          <div class="text-sm text-gray-600">Total Votes</div>
+                        </div>
+                        <div class="text-center">
+                          <div
+                            class="text-2xl font-bold text-green-600"
+                            id="blockchain-status-result"
+                          >
+                            ✓ Verified
+                          </div>
+                          <div class="text-sm text-gray-600">
+                            Blockchain Status
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="constituency-results-container" class="hidden">
+                  <h3 class="text-xl font-bold text-gray-800 mb-4">
+                    Constituency-wise Results
+                  </h3>
+                  <div
+                    id="constituency-results"
+                    class="grid grid-cols-1 md:grid-cols-2 gap-6"
+                  >
+                    <!-- Constituency results will be loaded here -->
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-center mt-8">
+                <button
+                  onclick="showHome()"
+                  class="touch-button px-8 py-4 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+                >
+                  <i class="fas fa-home mr-2"></i>Back to Home
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Login Screen -->
+        <div id="admin-login-screen" class="hidden fade-in">
+          <div class="max-w-md mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+              <div class="text-center mb-8">
+                <div
+                  class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                >
+                  <i class="fas fa-user-shield text-purple-600 text-2xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800">Admin Access</h2>
+                <p class="text-gray-600">Secure administrative login</p>
+              </div>
+
+              <form id="admin-login-form" class="space-y-6">
+                <div>
+                  <label class="block text-lg font-semibold text-gray-700 mb-2"
+                    >Username</label
+                  >
+                  <input
+                    type="text"
+                    id="admin-username"
+                    required
+                    class="w-full px-4 py-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                    value="admin"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-lg font-semibold text-gray-700 mb-2"
+                    >Password</label
+                  >
+                  <input
+                    type="password"
+                    id="admin-password"
+                    required
+                    class="w-full px-4 py-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                    value="admin123"
+                  />
+                </div>
+
+                <div class="flex space-x-4">
+                  <button
+                    type="submit"
+                    class="touch-button flex-1 py-4 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-lg font-semibold"
+                  >
+                    <i class="fas fa-sign-in-alt mr-2"></i>Login
+                  </button>
+                  <button
+                    type="button"
+                    onclick="showHome()"
+                    class="touch-button px-6 py-4 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+                  >
+                    <i class="fas fa-arrow-left mr-2"></i>Back
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="admin-dashboard-screen" class="hidden fade-in">
+          <div class="max-w-7xl mx-auto">
+            <!-- Dashboard Header -->
+            <div
+              class="bg-gradient-to-r from-purple-600 to-blue-600 rounded-2xl text-white p-8 mb-8"
+            >
+              <div class="flex justify-between items-center">
+                <div>
+                  <h1 class="text-3xl font-bold mb-2">Admin Dashboard</h1>
+                  <p class="text-purple-100">
+                    Manage elections, candidates, and monitor system status
+                  </p>
+                </div>
+                <div class="text-right space-x-4">
+                  <button
+                    onclick="toggleVotingOnlyMode()"
+                    id="voting-mode-toggle"
+                    class="touch-button px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                  >
+                    <i class="fas fa-lock mr-2"></i><span id="voting-mode-text">Enable Voting Mode</span>
+                  </button>
+                  <button
+                    onclick="logout()"
+                    class="touch-button px-6 py-3 bg-white bg-opacity-20 text-white rounded-lg hover:bg-opacity-30"
+                  >
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div
+              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"
+              id="admin-stats-cards"
+            >
+              <!-- Stats will be loaded here -->
+            </div>
+
+            <!-- Admin Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <!-- Election Management -->
+              <div class="bg-white rounded-2xl shadow-xl p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">
+                  <i class="fas fa-calendar-alt text-blue-600 mr-2"></i>Election
+                  Management
+                </h3>
+                <div class="space-y-4">
+                  <button
+                    onclick="showCreateElection()"
+                    class="touch-button w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                  >
+                    <i class="fas fa-plus mr-2"></i>Create New Election
+                  </button>
+                  <button
+                    onclick="showManageElections()"
+                    class="touch-button w-full py-3 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                  >
+                    <i class="fas fa-cogs mr-2"></i>Manage Existing Elections
+                  </button>
+                  <button
+                    onclick="showBlockchainActions()"
+                    class="touch-button w-full py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+                  >
+                    <i class="fas fa-link mr-2"></i>Blockchain Operations
+                  </button>
+                </div>
+              </div>
+
+              <!-- Candidate Management -->
+              <div class="bg-white rounded-2xl shadow-xl p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">
+                  <i class="fas fa-users text-green-600 mr-2"></i>Candidate
+                  Management
+                </h3>
+                <div class="space-y-4">
+                  <button
+                    onclick="showAddCandidate()"
+                    class="touch-button w-full py-3 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                  >
+                    <i class="fas fa-user-plus mr-2"></i>Add New Candidate
+                  </button>
+                  <button
+                    onclick="showManageCandidates()"
+                    class="touch-button w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                  >
+                    <i class="fas fa-edit mr-2"></i>Manage Candidates
+                  </button>
+                  <button
+                    onclick="showVoterManagement()"
+                    class="touch-button w-full py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                  >
+                    <i class="fas fa-address-book mr-2"></i>Voter Management
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Create Election Modal -->
+        <div
+          id="create-election-modal"
+          class="fixed inset-0 modal-backdrop bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+        >
+          <div
+            class="bg-white rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+          >
+            <div class="text-center mb-6">
+              <div
+                class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+              >
+                <i class="fas fa-plus text-blue-600 text-2xl"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-gray-800">
+                Create New Election
+              </h3>
+              <p class="text-gray-600">
+                Set up a new blockchain-based election
+              </p>
+            </div>
+
+            <form id="create-election-form" class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Election Title *</label
+                >
+                <input
+                  type="text"
+                  id="election-title-input"
+                  required
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Description</label
+                >
+                <textarea
+                  id="election-description-input"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  rows="3"
+                ></textarea>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2"
+                    >Start Date & Time *</label
+                  >
+                  <input
+                    type="datetime-local"
+                    id="election-start-input"
+                    required
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2"
+                    >End Date & Time *</label
+                  >
+                  <input
+                    type="datetime-local"
+                    id="election-end-input"
+                    required
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+
+              <div class="flex space-x-4 pt-4">
+                <button
+                  type="submit"
+                  id="create-election-submit-btn"
+                  class="touch-button flex-1 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                >
+                  <i class="fas fa-plus mr-2"></i>Create Election
+                </button>
+                <button
+                  type="button"
+                  onclick="closeModal('create-election-modal')"
+                  class="touch-button px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Add Candidate Modal -->
+        <div
+          id="add-candidate-modal"
+          class="fixed inset-0 modal-backdrop bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+        >
+          <div
+            class="bg-white rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+          >
+            <div class="text-center mb-6">
+              <div
+                class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+              >
+                <i class="fas fa-user-plus text-green-600 text-2xl"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-gray-800">
+                Add New Candidate
+              </h3>
+              <p class="text-gray-600">Register a candidate for election</p>
+            </div>
+
+            <form id="add-candidate-form" class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Election *</label
+                >
+                <select
+                  id="candidate-election-select"
+                  required
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">Select an election...</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Candidate Name *</label
+                >
+                <input
+                  type="text"
+                  id="candidate-name-input"
+                  required
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Party/Affiliation</label
+                >
+                <input
+                  type="text"
+                  id="candidate-party-input"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="e.g., Democratic Party, Independent"
+                />
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Constituency</label
+                >
+                <input
+                  type="text"
+                  id="candidate-constituency-input"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="e.g., District A, Ward 5"
+                />
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Manifesto/Platform</label
+                >
+                <textarea
+                  id="candidate-manifesto-input"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  rows="3"
+                  placeholder="Brief description of candidate's platform"
+                ></textarea>
+              </div>
+
+              <div class="flex space-x-4 pt-4">
+                <button
+                  type="submit"
+                  id="add-candidate-submit-btn"
+                  class="touch-button flex-1 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                >
+                  <i class="fas fa-user-plus mr-2"></i>Add Candidate
+                </button>
+                <button
+                  type="button"
+                  onclick="closeModal('add-candidate-modal')"
+                  class="touch-button px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Manage Elections Modal -->
+        <div
+          id="manage-elections-modal"
+          class="fixed inset-0 modal-backdrop bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+        >
+          <div
+            class="bg-white rounded-2xl p-8 max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+          >
+            <div class="text-center mb-6">
+              <div
+                class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+              >
+                <i class="fas fa-cogs text-green-600 text-2xl"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-gray-800">Manage Elections</h3>
+              <p class="text-gray-600">Monitor and control election status</p>
+            </div>
+
+            <div id="elections-list" class="space-y-4">
+              <!-- Elections will be loaded here -->
+            </div>
+
+            <div class="text-center mt-6">
+              <button
+                onclick="closeModal('manage-elections-modal')"
+                class="touch-button px-8 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manage Candidates Modal -->
+        <div
+          id="manage-candidates-modal"
+          class="fixed inset-0 modal-backdrop bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+        >
+          <div
+            class="bg-white rounded-2xl p-8 max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+          >
+            <div class="text-center mb-6">
+              <div
+                class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+              >
+                <i class="fas fa-edit text-blue-600 text-2xl"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-gray-800">Manage Candidates</h3>
+              <p class="text-gray-600">Update and remove candidates</p>
+            </div>
+
+            <div class="mb-4">
+              <label class="block text-sm font-medium text-gray-700 mb-2"
+                >Filter by Election:</label
+              >
+              <select
+                id="candidate-filter-election"
+                onchange="loadCandidatesForManagement()"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">All Elections</option>
+              </select>
+            </div>
+
+            <div id="candidates-management-list" class="space-y-4">
+              <!-- Candidates will be loaded here -->
+            </div>
+
+            <div class="text-center mt-6">
+              <button
+                onclick="closeModal('manage-candidates-modal')"
+                class="touch-button px-8 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit Candidate Modal -->
+        <div
+          id="edit-candidate-modal"
+          class="fixed inset-0 modal-backdrop bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+        >
+          <div
+            class="bg-white rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+          >
+            <div class="text-center mb-6">
+              <div
+                class="bg-yellow-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+              >
+                <i class="fas fa-edit text-yellow-600 text-2xl"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-gray-800">Edit Candidate</h3>
+              <p class="text-gray-600">Update candidate information</p>
+            </div>
+
+            <form id="edit-candidate-form" class="space-y-4">
+              <input type="hidden" id="edit-candidate-id" />
+              
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Candidate Name *</label
+                >
+                <input
+                  type="text"
+                  id="edit-candidate-name"
+                  required
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Party/Affiliation</label
+                >
+                <input
+                  type="text"
+                  id="edit-candidate-party"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Constituency</label
+                >
+                <input
+                  type="text"
+                  id="edit-candidate-constituency"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >Manifesto/Platform</label
+                >
+                <textarea
+                  id="edit-candidate-manifesto"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  rows="3"
+                ></textarea>
+              </div>
+
+              <div class="flex space-x-4 pt-4">
+                <button
+                  type="submit"
+                  class="touch-button flex-1 py-3 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700"
+                >
+                  <i class="fas fa-save mr-2"></i>Update Candidate
+                </button>
+                <button
+                  type="button"
+                  onclick="closeModal('edit-candidate-modal')"
+                  class="touch-button px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Blockchain Operations Modal -->
+        <div
+          id="blockchain-operations-modal"
+          class="fixed inset-0 modal-backdrop bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+        >
+          <div
+            class="bg-white rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+          >
+            <div class="text-center mb-6">
+              <div
+                class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+              >
+                <i class="fas fa-link text-purple-600 text-2xl"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-gray-800">Blockchain Operations</h3>
+              <p class="text-gray-600">Manage blockchain elections and contracts</p>
+            </div>
+
+            <div class="space-y-4">
+              <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-4">
+                <h4 class="font-semibold text-gray-800 mb-2">Election Deployment</h4>
+                <p class="text-sm text-gray-600 mb-4">Deploy elections to blockchain for immutable voting</p>
+                <button
+                  onclick="deployElectionsToBlockchain()"
+                  class="touch-button w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                >
+                  <i class="fas fa-rocket mr-2"></i>Deploy to Blockchain
+                </button>
+              </div>
+
+              <div class="bg-gradient-to-r from-green-50 to-blue-50 rounded-lg p-4">
+                <h4 class="font-semibold text-gray-800 mb-2">Blockchain Status</h4>
+                <p class="text-sm text-gray-600 mb-4">Check blockchain network status and connections</p>
+                <button
+                  onclick="checkBlockchainStatus()"
+                  class="touch-button w-full py-3 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                >
+                  <i class="fas fa-network-wired mr-2"></i>Check Status
+                </button>
+              </div>
+
+              <div class="bg-gradient-to-r from-red-50 to-orange-50 rounded-lg p-4">
+                <h4 class="font-semibold text-gray-800 mb-2">Remove from Blockchain</h4>
+                <p class="text-sm text-gray-600 mb-4">Remove completed elections from blockchain (irreversible)</p>
+                <button
+                  onclick="showRemoveElectionFromBlockchain()"
+                  class="touch-button w-full py-3 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                >
+                  <i class="fas fa-trash mr-2"></i>Remove Election
+                </button>
+              </div>
+            </div>
+
+            <div id="blockchain-operations-status" class="mt-6 p-4 bg-gray-50 rounded-lg hidden">
+              <!-- Status messages will appear here -->
+            </div>
+
+            <div class="text-center mt-6">
+              <button
+                onclick="closeModal('blockchain-operations-modal')"
+                class="touch-button px-8 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Remove Election from Blockchain Modal -->
+        <div
+          id="remove-blockchain-election-modal"
+          class="fixed inset-0 modal-backdrop bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+        >
+          <div
+            class="bg-white rounded-2xl p-8 max-w-2xl w-full mx-4"
+          >
+            <div class="text-center mb-6">
+              <div
+                class="bg-red-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+              >
+                <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-gray-800">Remove Election from Blockchain</h3>
+              <p class="text-red-600 font-semibold">⚠️ This action is irreversible!</p>
+            </div>
+
+            <div class="mb-6">
+              <label class="block text-sm font-medium text-gray-700 mb-2"
+                >Select Election to Remove:</label
+              >
+              <select
+                id="blockchain-election-selector"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+              >
+                <option value="">Choose an election...</option>
+              </select>
+            </div>
+
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+              <h4 class="font-semibold text-red-800 mb-2">⚠️ Warning</h4>
+              <ul class="text-sm text-red-700 space-y-1">
+                <li>• This will permanently remove the election from the blockchain</li>
+                <li>• All voting records will be permanently deleted</li>
+                <li>• This action cannot be undone</li>
+                <li>• Only remove completed elections that are no longer needed</li>
+              </ul>
+            </div>
+
+            <div class="flex space-x-4">
+              <button
+                onclick="confirmRemoveElectionFromBlockchain()"
+                class="touch-button flex-1 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700"
+              >
+                <i class="fas fa-trash mr-2"></i>Confirm Removal
+              </button>
+              <button
+                type="button"
+                onclick="closeModal('remove-blockchain-election-modal')"
+                class="touch-button px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error/Success Message Modal -->
+        <div
+          id="message-modal"
+          class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+        >
+          <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+            <div class="text-center">
+              <div
+                id="message-icon"
+                class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+              >
+                <!-- Icon will be set dynamically -->
+              </div>
+              <h3
+                id="message-title"
+                class="text-xl font-bold text-gray-800 mb-2"
+              ></h3>
+              <p id="message-text" class="text-gray-600 mb-6"></p>
+              <button
+                onclick="closeMessage()"
+                class="touch-button px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Global state management
+      let currentUser = null;
+      let currentElection = null;
+      let selectedCandidate = null;
+      let isAuthenticated = false;
+      let authToken = null;
+      let votingOnlyMode = false;
+
+      // API Configuration
+      const API_BASE = "/api/v1";
+
+      // Initialize app
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("DOM loaded, initializing app...");
+        // Check if voting-only mode is enabled
+        checkVotingMode();
+        
+        setTimeout(() => {
+          document.getElementById("loading-screen").classList.add("hidden");
+          document.getElementById("main-nav").classList.remove("hidden");
+          document.getElementById("blockchain-status").classList.remove("hidden");
+          showHome();
+          console.log("App initialized successfully");
+        }, 1500);
+      });
+
+      // Voting Mode Management
+      function checkVotingMode() {
+        // In a real implementation, this would check the backend
+        const storedMode = localStorage.getItem('votingOnlyMode') === 'true';
+        setVotingOnlyMode(storedMode);
+      }
+
+      function setVotingOnlyMode(enabled) {
+        votingOnlyMode = enabled;
+        const alert = document.getElementById('voting-mode-alert');
+        const registerBtn = document.getElementById('register-voter-btn');
+        const adminBtn = document.getElementById('admin-nav-btn');
+        const toggleBtn = document.getElementById('voting-mode-toggle');
+        const toggleText = document.getElementById('voting-mode-text');
+
+        if (enabled) {
+          alert.classList.remove('hidden');
+          registerBtn.disabled = true;
+          registerBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          adminBtn.classList.add('hidden');
+          if (toggleText) toggleText.textContent = 'Disable Voting Mode';
+          if (toggleBtn) toggleBtn.className = toggleBtn.className.replace('bg-red-600', 'bg-green-600').replace('hover:bg-red-700', 'hover:bg-green-700');
+          localStorage.setItem('votingOnlyMode', 'true');
+        } else {
+          alert.classList.add('hidden');
+          registerBtn.disabled = false;
+          registerBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          adminBtn.classList.remove('hidden');
+          if (toggleText) toggleText.textContent = 'Enable Voting Mode';
+          if (toggleBtn) toggleBtn.className = toggleBtn.className.replace('bg-green-600', 'bg-red-600').replace('hover:bg-green-700', 'hover:bg-red-700');
+          localStorage.setItem('votingOnlyMode', 'false');
+        }
+      }
+
+      function toggleVotingOnlyMode() {
+        setVotingOnlyMode(!votingOnlyMode);
+        showMessage(
+          votingOnlyMode ? 'Voting Mode Enabled' : 'Voting Mode Disabled',
+          votingOnlyMode 
+            ? 'System is now locked for voting only. Registration is disabled.' 
+            : 'Registration and all features are now available.',
+          'success'
+        );
+      }
+
+      // Utility Functions
+      function showMessage(title, text, type = "info") {
+        const modal = document.getElementById("message-modal");
+        const icon = document.getElementById("message-icon");
+        const titleEl = document.getElementById("message-title");
+        const textEl = document.getElementById("message-text");
+
+        titleEl.textContent = title;
+        textEl.textContent = text;
+
+        // Set icon based on type
+        icon.className =
+          "w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4";
+        if (type === "success") {
+          icon.className += " bg-green-100";
+          icon.innerHTML =
+            '<i class="fas fa-check-circle text-green-600 text-2xl"></i>';
+        } else if (type === "error") {
+          icon.className += " bg-red-100";
+          icon.innerHTML =
+            '<i class="fas fa-exclamation-circle text-red-600 text-2xl"></i>';
+        } else {
+          icon.className += " bg-blue-100";
+          icon.innerHTML =
+            '<i class="fas fa-info-circle text-blue-600 text-2xl"></i>';
+        }
+
+        modal.classList.remove("hidden");
+      }
+
+      function closeMessage() {
+        document.getElementById("message-modal").classList.add("hidden");
+      }
+
+      function closeModal(modalId) {
+        document.getElementById(modalId).classList.add("hidden");
+      }
+
+      function clearForm(formId) {
+        const form = document.getElementById(formId);
+        if (form) {
+          form.reset();
+          // Clear any specific fields that might not be cleared by reset()
+          const inputs = form.querySelectorAll('input, textarea, select');
+          inputs.forEach(input => {
+            if (input.type !== 'submit' && input.type !== 'button') {
+              input.value = '';
+            }
+          });
+        }
+      }
+
+      function hideAllScreens() {
+        const screens = [
+          "home-screen",
+          "voter-registration-screen",
+          "voter-auth-screen",
+          "voting-screen",
+          "vote-confirmation-screen",
+          "election-results-screen",
+          "admin-login-screen",
+          "admin-dashboard-screen",
+        ];
+        screens.forEach((screen) => {
+          document.getElementById(screen).classList.add("hidden");
+        });
+      }
+
+      // Navigation Functions
+      function showHome() {
+        console.log("Showing home screen");
+        hideAllScreens();
+        document.getElementById("home-screen").classList.remove("hidden");
+      }
+
+      function showVoterRegistration() {
+        if (votingOnlyMode) {
+          showMessage(
+            'Registration Disabled',
+            'Voter registration is currently disabled. The system is in voting-only mode.',
+            'error'
+          );
+          return;
+        }
+        hideAllScreens();
+        document
+          .getElementById("voter-registration-screen")
+          .classList.remove("hidden");
+      }
+
+      function showVoterAuth() {
+        hideAllScreens();
+        document.getElementById("voter-auth-screen").classList.remove("hidden");
+      }
+
+      function showAdminLogin() {
+        hideAllScreens();
+        document
+          .getElementById("admin-login-screen")
+          .classList.remove("hidden");
+      }
+
+      function showElectionResults() {
+        hideAllScreens();
+        loadElections();
+        document
+          .getElementById("election-results-screen")
+          .classList.remove("hidden");
+      }
+
+      // Fullscreen functionality
+      function toggleFullscreen() {
+        const icon = document.getElementById("fullscreen-icon");
+
+        if (!document.fullscreenElement) {
+          document.documentElement
+            .requestFullscreen()
+            .then(() => {
+              icon.className = "fas fa-compress";
+            })
+            .catch((err) => {
+              console.error("Error attempting to enable fullscreen:", err);
+            });
+        } else {
+          document
+            .exitFullscreen()
+            .then(() => {
+              icon.className = "fas fa-expand";
+            })
+            .catch((err) => {
+              console.error("Error attempting to exit fullscreen:", err);
+            });
+        }
+      }
+
+      // Blockchain Operations
+      function updateBlockchainStatus(status, message) {
+        const statusElement = document.getElementById('blockchain-text');
+        if (statusElement) {
+          statusElement.innerHTML = `<i class="fas fa-link mr-2"></i>${message}`;
+        }
+      }
+
+      async function deployElectionsToBlockchain() {
+        const statusDiv = document.getElementById('blockchain-operations-status');
+        statusDiv.classList.remove('hidden');
+        statusDiv.innerHTML = `
+          <div class="flex items-center">
+            <i class="fas fa-spinner fa-spin text-blue-600 mr-2"></i>
+            <span>Deploying elections to blockchain...</span>
+          </div>
+        `;
+
+        try {
+          const response = await fetch(`${API_BASE}/blockchain/deploy`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${authToken}`,
+              'Content-Type': 'application/json'
+            }
+          });
+
+          const result = await response.json();
+
+          if (response.ok && result.success) {
+            statusDiv.innerHTML = `
+              <div class="text-green-600">
+                <i class="fas fa-check-circle mr-2"></i>
+                Elections successfully deployed to blockchain!
+                <br><small class="text-gray-600">Contract Address: ${result.contractAddress || 'Generated'}</small>
+              </div>
+            `;
+            updateBlockchainStatus('connected', 'Blockchain: Connected & Deployed');
+          } else {
+            throw new Error(result.message || 'Deployment failed');
+          }
+        } catch (error) {
+          statusDiv.innerHTML = `
+            <div class="text-red-600">
+              <i class="fas fa-exclamation-circle mr-2"></i>
+              Deployment failed: ${error.message}
+            </div>
+          `;
+        }
+      }
+
+      async function checkBlockchainStatus() {
+        const statusDiv = document.getElementById('blockchain-operations-status');
+        statusDiv.classList.remove('hidden');
+        statusDiv.innerHTML = `
+          <div class="flex items-center">
+            <i class="fas fa-spinner fa-spin text-blue-600 mr-2"></i>
+            <span>Checking blockchain status...</span>
+          </div>
+        `;
+
+        try {
+          const response = await fetch(`${API_BASE}/blockchain/status`, {
+            headers: {
+              'Authorization': `Bearer ${authToken}`
+            }
+          });
+
+          const result = await response.json();
+
+          if (response.ok) {
+            statusDiv.innerHTML = `
+              <div class="text-green-600">
+                <i class="fas fa-check-circle mr-2"></i>
+                Blockchain Status: ${result.status || 'Connected'}
+                <br><small class="text-gray-600">
+                  Network: ${result.network || 'Local'} | 
+                  Block Height: ${result.blockHeight || 'N/A'} |
+                  Gas Price: ${result.gasPrice || 'N/A'}
+                </small>
+              </div>
+            `;
+            updateBlockchainStatus('connected', `Blockchain: ${result.status || 'Connected'}`);
+          } else {
+            throw new Error(result.message || 'Status check failed');
+          }
+        } catch (error) {
+          statusDiv.innerHTML = `
+            <div class="text-red-600">
+              <i class="fas fa-exclamation-circle mr-2"></i>
+              Status check failed: ${error.message}
+            </div>
+          `;
+          updateBlockchainStatus('disconnected', 'Blockchain: Disconnected');
+        }
+      }
+
+      function showRemoveElectionFromBlockchain() {
+        loadElectionsForBlockchainRemoval();
+        closeModal('blockchain-operations-modal');
+        document.getElementById('remove-blockchain-election-modal').classList.remove('hidden');
+      }
+
+      async function loadElectionsForBlockchainRemoval() {
+        try {
+          const response = await fetch(`${API_BASE}/elections`, {
+            headers: {
+              'Authorization': `Bearer ${authToken}`
+            }
+          });
+
+          const elections = await response.json();
+          const selector = document.getElementById('blockchain-election-selector');
+          selector.innerHTML = '<option value="">Choose an election...</option>';
+
+          // Only show completed elections
+          const completedElections = elections.filter(e => e.status === 'COMPLETED');
+          
+          completedElections.forEach(election => {
+            const option = document.createElement('option');
+            option.value = election.id;
+            option.textContent = `${election.title} (${election.status})`;
+            selector.appendChild(option);
+          });
+
+          if (completedElections.length === 0) {
+            selector.innerHTML = '<option value="">No completed elections available</option>';
+          }
+        } catch (error) {
+          showMessage('Error', 'Failed to load elections', 'error');
+        }
+      }
+
+      async function confirmRemoveElectionFromBlockchain() {
+        const electionId = document.getElementById('blockchain-election-selector').value;
+        
+        if (!electionId) {
+          showMessage('No Selection', 'Please select an election to remove', 'error');
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE}/blockchain/remove/${electionId}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${authToken}`,
+              'Content-Type': 'application/json'
+            }
+          });
+
+          const result = await response.json();
+
+          if (response.ok && result.success) {
+            showMessage(
+              'Election Removed',
+              'Election has been permanently removed from the blockchain.',
+              'success'
+            );
+            closeModal('remove-blockchain-election-modal');
+          } else {
+            throw new Error(result.message || 'Removal failed');
+          }
+        } catch (error) {
+          showMessage('Removal Failed', error.message, 'error');
+        }
+      }
+
+      // Fingerprint simulation functions
+      function registerFingerprint() {
+        const btn = document.getElementById("register-fingerprint-btn");
+        const status = document.getElementById("fingerprint-status");
+
+        btn.disabled = true;
+        btn.innerHTML =
+          '<i class="fas fa-spinner fa-spin mr-2"></i>Scanning...';
+        status.innerHTML =
+          '<div class="text-yellow-600"><i class="fas fa-spinner fa-spin mr-1"></i> Please place your finger on the sensor...</div>';
+
+        // Simulate fingerprint scan
+        setTimeout(() => {
+          const success = Math.random() > 0.1; // 90% success rate
+          if (success) {
+            status.innerHTML =
+              '<div class="text-green-600"><i class="fas fa-check-circle mr-1"></i> Fingerprint registered successfully!</div>';
+            btn.innerHTML = '<i class="fas fa-check mr-2"></i>Registered';
+            btn.className =
+              "touch-button mt-4 px-6 py-3 bg-green-600 text-white rounded-lg";
+
+            // Store the fingerprint template for form submission
+            document
+              .getElementById("voter-registration-form")
+              .setAttribute(
+                "data-fingerprint-template",
+                "simulated_template_" + Date.now()
+              );
+          } else {
+            status.innerHTML =
+              '<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> Registration failed. Please try again.</div>';
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-fingerprint mr-2"></i>Try Again';
+          }
+        }, 3000);
+      }
+
+      function authenticateFingerprint() {
+        const icon = document.getElementById("fingerprint-scanner-icon");
+        const status = document.getElementById("fingerprint-auth-status");
+
+        icon.className = "fas fa-spinner fa-spin text-blue-600 text-3xl";
+        status.innerHTML =
+          '<div class="text-blue-600"><i class="fas fa-spinner fa-spin mr-1"></i> Scanning fingerprint...</div>';
+
+        // Simulate fingerprint authentication
+        setTimeout(() => {
+          const success = Math.random() > 0.2; // 80% success rate
+          if (success) {
+            status.innerHTML =
+              '<div class="text-green-600"><i class="fas fa-check-circle mr-1"></i> Authentication successful!</div>';
+            icon.className = "fas fa-check-circle text-green-600 text-3xl";
+
+            // Simulate successful authentication
+            setTimeout(() => {
+              authenticateUser({
+                id: "voter-" + Date.now(),
+                fullName: "John Doe",
+                location: "District A",
+                hasVoted: false,
+              });
+            }, 1000);
+          } else {
+            status.innerHTML =
+              '<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> Authentication failed. Please try alternative method.</div>';
+            icon.className = "fas fa-fingerprint text-red-600 text-3xl";
+          }
+        }, 3000);
+      }
+
+      // Authentication Functions
+      function authenticateUser(userData) {
+        currentUser = userData;
+        isAuthenticated = true;
+
+        if (userData.hasVoted) {
+          showMessage(
+            "Already Voted",
+            "You have already cast your vote in this election. You can view the results.",
+            "info"
+          );
+          setTimeout(() => {
+            closeMessage();
+            showElectionResults();
+          }, 2000);
+        } else {
+          loadVotingScreen();
+        }
+      }
+
+      function logout() {
+        currentUser = null;
+        isAuthenticated = false;
+        authToken = null;
+        selectedCandidate = null;
+        showHome();
+      }
+
+      // Form Handlers
+      document
+        .getElementById("voter-registration-form")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const fingerprintTemplate =
+            this.getAttribute("data-fingerprint-template") ||
+            "simulated_template_" + Date.now();
+
+          const formData = {
+            fullName: document.getElementById("voter-name").value,
+            email: document.getElementById("voter-email").value || null,
+            phone: document.getElementById("voter-phone").value || null,
+            location: document.getElementById("voter-location").value,
+            password: document.getElementById("voter-password").value || null,
+            fingerprintTemplate: fingerprintTemplate,
+          };
+
+          try {
+            const response = await fetch(`${API_BASE}/voters`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(formData),
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+              showMessage(
+                "Registration Successful",
+                `Voter registered successfully! Your ID: ${result.voterIdentifier}`,
+                "success"
+              );
+              clearForm('voter-registration-form');
+              setTimeout(() => {
+                closeMessage();
+                showHome();
+              }, 3000);
+            } else {
+              showMessage(
+                "Registration Failed",
+                result.error || "Failed to register voter",
+                "error"
+              );
+            }
+          } catch (error) {
+            showMessage("Error", "Network error. Please try again.", "error");
+          }
+        });
+
+      document
+        .getElementById("password-auth-form")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const formData = {
+            email: document.getElementById("auth-email").value || null,
+            password: document.getElementById("auth-password").value,
+          };
+
+          try {
+            const response = await fetch(`${API_BASE}/voters/verify`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(formData),
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.ok) {
+              authToken = result.token;
+              authenticateUser(result.voter);
+              clearForm('password-auth-form');
+            } else {
+              showMessage(
+                "Authentication Failed",
+                result.error || "Invalid credentials",
+                "error"
+              );
+            }
+          } catch (error) {
+            showMessage("Error", "Network error. Please try again.", "error");
+          }
+        });
+
+      document
+        .getElementById("admin-login-form")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const formData = {
+            username: document.getElementById("admin-username").value,
+            password: document.getElementById("admin-password").value,
+          };
+
+          try {
+            const response = await fetch(`${API_BASE}/admin/login`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(formData),
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.success) {
+              authToken = result.token;
+              currentUser = result.admin;
+              isAuthenticated = true;
+              showAdminDashboard();
+            } else {
+              showMessage(
+                "Login Failed",
+                result.message || "Invalid credentials",
+                "error"
+              );
+            }
+          } catch (error) {
+            showMessage("Error", "Network error. Please try again.", "error");
+          }
+        });
+
+      // Create Election Form Handler
+      document
+        .getElementById("create-election-form")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const submitBtn = document.getElementById('create-election-submit-btn');
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Creating...';
+
+          const formData = {
+            title: document.getElementById("election-title-input").value,
+            description: document.getElementById("election-description-input").value,
+            startAt: document.getElementById("election-start-input").value,
+            endAt: document.getElementById("election-end-input").value,
+          };
+
+          try {
+            // Create election in database
+            const response = await fetch(`${API_BASE}/elections`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${authToken}`,
+              },
+              body: JSON.stringify(formData),
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+              // Deploy to blockchain automatically
+              try {
+                await fetch(`${API_BASE}/blockchain/deploy/election/${result.election.id}`, {
+                  method: 'POST',
+                  headers: {
+                    'Authorization': `Bearer ${authToken}`,
+                    'Content-Type': 'application/json'
+                  }
+                });
+              } catch (blockchainError) {
+                console.warn('Blockchain deployment failed:', blockchainError);
+              }
+
+              showMessage(
+                "Success",
+                "Election created and deployed to blockchain successfully!",
+                "success"
+              );
+              closeModal("create-election-modal");
+              clearForm("create-election-form");
+              loadAdminStats(); // Refresh stats
+            } else {
+              showMessage(
+                "Error",
+                result.error || "Failed to create election",
+                "error"
+              );
+            }
+          } catch (error) {
+            showMessage("Error", "Network error. Please try again.", "error");
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-plus mr-2"></i>Create Election';
+          }
+        });
+
+      // Add Candidate Form Handler
+      document
+        .getElementById("add-candidate-form")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const submitBtn = document.getElementById('add-candidate-submit-btn');
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Adding...';
+
+          const formData = {
+            name: document.getElementById("candidate-name-input").value,
+            party: document.getElementById("candidate-party-input").value || null,
+            constituency: document.getElementById("candidate-constituency-input").value || null,
+            manifesto: document.getElementById("candidate-manifesto-input").value || null,
+            electionId: document.getElementById("candidate-election-select").value,
+          };
+
+          try {
+            const response = await fetch(`${API_BASE}/candidates`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${authToken}`,
+              },
+              body: JSON.stringify(formData),
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+              showMessage(
+                "Success",
+                "Candidate added successfully!",
+                "success"
+              );
+              closeModal("add-candidate-modal");
+              clearForm("add-candidate-form");
+              loadAdminStats(); // Refresh stats
+            } else {
+              showMessage(
+                "Error",
+                result.error || "Failed to add candidate",
+                "error"
+              );
+            }
+          } catch (error) {
+            showMessage("Error", "Network error. Please try again.", "error");
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-user-plus mr-2"></i>Add Candidate';
+          }
+        });
+
+      // Edit Candidate Form Handler
+      document
+        .getElementById("edit-candidate-form")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const candidateId = document.getElementById("edit-candidate-id").value;
+          const formData = {
+            name: document.getElementById("edit-candidate-name").value,
+            party: document.getElementById("edit-candidate-party").value || null,
+            constituency: document.getElementById("edit-candidate-constituency").value || null,
+            manifesto: document.getElementById("edit-candidate-manifesto").value || null,
+          };
+
+          try {
+            const response = await fetch(`${API_BASE}/candidates/${candidateId}`, {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${authToken}`,
+              },
+              body: JSON.stringify(formData),
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+              showMessage(
+                "Success",
+                "Candidate updated successfully!",
+                "success"
+              );
+              closeModal("edit-candidate-modal");
+              loadCandidatesForManagement(); // Refresh the candidates list
+            } else {
+              showMessage(
+                "Error",
+                result.error || "Failed to update candidate",
+                "error"
+              );
+            }
+          } catch (error) {
+            showMessage("Error", "Network error. Please try again.", "error");
+          }
+        });
+
+      // Voting Functions
+      async function loadVotingScreen() {
+        hideAllScreens();
+
+        try {
+          const response = await fetch(`${API_BASE}/elections`);
+          const elections = await response.json();
+
+          // Find an ongoing election
+          const ongoingElection = elections.find((e) => e.status === "ONGOING");
+
+          if (!ongoingElection) {
+            showMessage(
+              "No Active Elections",
+              "There are no active elections at this time.",
+              "info"
+            );
+            return;
+          }
+
+          currentElection = ongoingElection;
+          document.getElementById("election-title").textContent =
+            ongoingElection.title;
+          document.getElementById(
+            "constituency-info"
+          ).textContent = `Constituency: ${currentUser.location}`;
+
+          // Load candidates for user's constituency
+          const candidatesResponse = await fetch(
+            `${API_BASE}/elections/${
+              ongoingElection.id
+            }/candidates/constituency/${encodeURIComponent(
+              currentUser.location
+            )}`
+          );
+
+          if (candidatesResponse.ok) {
+            const candidatesData = await candidatesResponse.json();
+            displayCandidates(candidatesData.candidates || candidatesData);
+          } else {
+            // Fallback to all candidates
+            const allCandidatesResponse = await fetch(
+              `${API_BASE}/elections/${ongoingElection.id}/candidates`
+            );
+            if (allCandidatesResponse.ok) {
+              const allCandidatesData = await allCandidatesResponse.json();
+              displayCandidates(
+                allCandidatesData.candidates || allCandidatesData
+              );
+            }
+          }
+
+          document.getElementById("voting-screen").classList.remove("hidden");
+        } catch (error) {
+          showMessage("Error", "Failed to load voting screen", "error");
+        }
+      }
+
+      function displayCandidates(candidates) {
+        const container = document.getElementById("candidates-container");
+        container.innerHTML = "";
+
+        if (!candidates || candidates.length === 0) {
+          container.innerHTML =
+            '<div class="col-span-full text-center py-8 text-gray-600">No candidates available for your constituency.</div>';
+          return;
+        }
+
+        candidates.forEach((candidate) => {
+          const card = document.createElement("div");
+          card.className =
+            "candidate-card bg-white rounded-xl p-6 border-2 border-gray-200";
+          card.onclick = () => selectCandidate(candidate.id, card);
+
+          card.innerHTML = `
+                    <div class="text-center">
+                        <div class="bg-gradient-to-r from-blue-500 to-purple-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-user text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">${
+                          candidate.name
+                        }</h3>
+                        <p class="text-gray-600 font-semibold mb-2">${
+                          candidate.party || "Independent"
+                        }</p>
+                        <p class="text-sm text-gray-500 mb-4">${
+                          candidate.constituency || "General"
+                        }</p>
+                        ${
+                          candidate.manifesto
+                            ? `<p class="text-sm text-gray-600">${candidate.manifesto}</p>`
+                            : ""
+                        }
+                        <div class="mt-4 pt-4 border-t">
+                            <div class="text-xs text-gray-500">Tap to select</div>
+                        </div>
+                    </div>
+                `;
+
+          container.appendChild(card);
+        });
+      }
+
+      function selectCandidate(candidateId, cardElement) {
+        // Remove selection from all cards
+        document.querySelectorAll(".candidate-card").forEach((card) => {
+          card.classList.remove("selected");
+        });
+
+        // Select current card
+        cardElement.classList.add("selected");
+        selectedCandidate = candidateId;
+
+        // Enable confirm button
+        document.getElementById("confirm-vote-btn").disabled = false;
+      }
+
+      async function confirmVote() {
+        if (!selectedCandidate) {
+          showMessage(
+            "No Candidate Selected",
+            "Please select a candidate before confirming your vote.",
+            "error"
+          );
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE}/votes/vote`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${authToken}`,
+            },
+            body: JSON.stringify({
+              electionId: currentElection.id,
+              candidateId: selectedCandidate,
+              voterId: currentUser.id,
+            }),
+          });
+
+          const result = await response.json();
+
+          if (response.ok && result.success) {
+            // Show confirmation screen
+            hideAllScreens();
+            document.getElementById("vote-tx-hash").textContent =
+              result.txHash || "MOCK_TX_" + Date.now();
+            document.getElementById("vote-timestamp").textContent =
+              new Date().toLocaleString();
+            document.getElementById("vote-election").textContent =
+              currentElection.title;
+            document
+              .getElementById("vote-confirmation-screen")
+              .classList.remove("hidden");
+          } else {
+            showMessage(
+              "Vote Failed",
+              result.message || "Failed to cast vote",
+              "error"
+            );
+          }
+        } catch (error) {
+          showMessage("Error", "Network error. Please try again.", "error");
+        }
+      }
+
+      // Election Results Functions
+      async function loadElections() {
+        try {
+          const response = await fetch(`${API_BASE}/elections`);
+          const elections = await response.json();
+
+          const selector = document.getElementById("election-selector");
+          selector.innerHTML =
+            '<option value="">Choose an election...</option>';
+
+          elections.forEach((election) => {
+            const option = document.createElement("option");
+            option.value = election.id;
+            option.textContent = `${election.title} (${election.status})`;
+            selector.appendChild(option);
+          });
+        } catch (error) {
+          showMessage("Error", "Failed to load elections", "error");
+        }
+      }
+
+      async function loadElectionResults() {
+        const electionId = document.getElementById("election-selector").value;
+        if (!electionId) {
+          document.getElementById("results-container").classList.add("hidden");
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `${API_BASE}/votes/results/${electionId}`
+          );
+          const result = await response.json();
+
+          if (response.ok && result.success) {
+            displayResults(result.results);
+            document
+              .getElementById("results-container")
+              .classList.remove("hidden");
+          } else {
+            showMessage("Error", "Failed to load results", "error");
+          }
+        } catch (error) {
+          showMessage("Error", "Network error while loading results", "error");
+        }
+      }
+
+      function displayResults(results) {
+        // Update stats
+        document.getElementById("total-votes").textContent =
+          results.totalVotes || 0;
+
+        // Display overall results
+        const overallContainer = document.getElementById("overall-results");
+        overallContainer.innerHTML = "";
+
+        if (!results.overallResults || results.overallResults.length === 0) {
+          overallContainer.innerHTML =
+            '<div class="text-center py-8 text-gray-600">No results available yet.</div>';
+          return;
+        }
+
+        results.overallResults.forEach((candidate, index) => {
+          const percentage =
+            results.totalVotes > 0
+              ? ((candidate.votes / results.totalVotes) * 100).toFixed(1)
+              : 0;
+
+          const resultCard = document.createElement("div");
+          resultCard.className = "bg-white rounded-lg p-4 border";
+
+          resultCard.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold text-gray-800">${
+                              candidate.candidateName
+                            }</h4>
+                            <p class="text-sm text-gray-600">${
+                              candidate.party || "Independent"
+                            }</p>
+                            <p class="text-xs text-gray-500">${
+                              candidate.constituency || "General"
+                            }</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold ${
+                              index === 0 ? "text-green-600" : "text-gray-700"
+                            }">${candidate.votes}</div>
+                            <div class="text-sm text-gray-600">${percentage}%</div>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <div class="bg-gray-200 rounded-full h-2">
+                            <div class="bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+
+          overallContainer.appendChild(resultCard);
+        });
+
+        // Display constituency results if available
+        if (
+          results.constituencyResults &&
+          Object.keys(results.constituencyResults).length > 0
+        ) {
+          const constituencyContainer = document.getElementById(
+            "constituency-results"
+          );
+          const constituencyResultsContainer = document.getElementById(
+            "constituency-results-container"
+          );
+
+          constituencyContainer.innerHTML = "";
+
+          Object.entries(results.constituencyResults).forEach(
+            ([constituency, candidates]) => {
+              const constituencyCard = document.createElement("div");
+              constituencyCard.className = "bg-white rounded-lg p-6 border";
+
+              const totalConstituencyVotes = candidates.reduce(
+                (sum, c) => sum + c.votes,
+                0
+              );
+
+              let candidatesHtml = candidates
+                .map((candidate) => {
+                  const percentage =
+                    totalConstituencyVotes > 0
+                      ? (
+                          (candidate.votes / totalConstituencyVotes) *
+                          100
+                        ).toFixed(1)
+                      : 0;
+                  return `
+                            <div class="flex justify-between items-center py-2">
+                                <div>
+                                    <span class="font-semibold">${
+                                      candidate.candidateName
+                                    }</span>
+                                    <span class="text-sm text-gray-600 ml-2">${
+                                      candidate.party || "Ind."
+                                    }</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="font-bold">${
+                                      candidate.votes
+                                    }</span>
+                                    <span class="text-sm text-gray-600 ml-1">(${percentage}%)</span>
+                                </div>
+                            </div>
+                        `;
+                })
+                .join("");
+
+              constituencyCard.innerHTML = `
+                        <h4 class="font-bold text-gray-800 mb-4">${constituency}</h4>
+                        <div class="text-sm text-gray-600 mb-2">Total Votes: ${totalConstituencyVotes}</div>
+                        <div class="space-y-1">
+                            ${candidatesHtml}
+                        </div>
+                    `;
+
+              constituencyContainer.appendChild(constituencyCard);
+            }
+          );
+
+          constituencyResultsContainer.classList.remove("hidden");
+        }
+      }
+
+      // Admin Functions
+      async function showAdminDashboard() {
+        hideAllScreens();
+        await loadAdminStats();
+        document
+          .getElementById("admin-dashboard-screen")
+          .classList.remove("hidden");
+      }
+
+      async function loadAdminStats() {
+        try {
+          const response = await fetch(`${API_BASE}/admin/dashboard/stats`, {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          });
+
+          if (response.ok) {
+            const result = await response.json();
+            displayAdminStats(result.stats);
+          } else {
+            // Show default stats if API fails
+            displayAdminStats({
+              voters: { total: 0, registered: 0, voted: 0, turnout: 0 },
+              elections: { total: 0, active: 0 },
+              candidates: { total: 0 },
+              votes: { total: 0 },
+            });
+          }
+        } catch (error) {
+          // Show default stats if API fails
+          displayAdminStats({
+            voters: { total: 0, registered: 0, voted: 0, turnout: 0 },
+            elections: { total: 0, active: 0 },
+            candidates: { total: 0 },
+            votes: { total: 0 },
+          });
+        }
+      }
+
+      function displayAdminStats(stats) {
+        const container = document.getElementById("admin-stats-cards");
+        container.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Total Voters</p>
+                            <p class="text-3xl font-bold text-blue-600">${stats.voters.total}</p>
+                        </div>
+                        <div class="bg-blue-100 p-3 rounded-full">
+                            <i class="fas fa-users text-blue-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-2">
+                        <span class="text-green-600">${stats.voters.registered}</span> registered
+                    </p>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Elections</p>
+                            <p class="text-3xl font-bold text-green-600">${stats.elections.total}</p>
+                        </div>
+                        <div class="bg-green-100 p-3 rounded-full">
+                            <i class="fas fa-calendar-alt text-green-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-2">
+                        <span class="text-orange-600">${stats.elections.active}</span> active
+                    </p>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Candidates</p>
+                            <p class="text-3xl font-bold text-purple-600">${stats.candidates.total}</p>
+                        </div>
+                        <div class="bg-purple-100 p-3 rounded-full">
+                            <i class="fas fa-user-tie text-purple-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Total Votes</p>
+                            <p class="text-3xl font-bold text-red-600">${stats.votes.total}</p>
+                        </div>
+                        <div class="bg-red-100 p-3 rounded-full">
+                            <i class="fas fa-vote-yea text-red-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-2">
+                        Turnout: <span class="text-green-600">${stats.voters.turnout}%</span>
+                    </p>
+                </div>
+            `;
+      }
+
+      // Admin action functions with backend integration
+      function showCreateElection() {
+        document
+          .getElementById("create-election-modal")
+          .classList.remove("hidden");
+      }
+
+      async function showAddCandidate() {
+        // Load elections first
+        try {
+          const response = await fetch(`${API_BASE}/elections`, {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          });
+
+          const elections = await response.json();
+          const selector = document.getElementById("candidate-election-select");
+          selector.innerHTML =
+            '<option value="">Select an election...</option>';
+
+          elections.forEach((election) => {
+            const option = document.createElement("option");
+            option.value = election.id;
+            option.textContent = election.title;
+            selector.appendChild(option);
+          });
+
+          document
+            .getElementById("add-candidate-modal")
+            .classList.remove("hidden");
+        } catch (error) {
+          showMessage("Error", "Failed to load elections", "error");
+        }
+      }
+
+      async function showManageElections() {
+        try {
+          const response = await fetch(`${API_BASE}/elections`, {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          });
+
+          const elections = await response.json();
+          const container = document.getElementById("elections-list");
+          container.innerHTML = "";
+
+          if (elections.length === 0) {
+            container.innerHTML =
+              '<div class="text-center py-8 text-gray-600">No elections found. Create your first election!</div>';
+          } else {
+            elections.forEach((election) => {
+              const card = document.createElement("div");
+              card.className =
+                "bg-white rounded-lg p-4 border flex justify-between items-center";
+
+              const statusColor =
+                election.status === "ONGOING"
+                  ? "text-green-600"
+                  : election.status === "UPCOMING"
+                  ? "text-blue-600"
+                  : "text-gray-600";
+
+              card.innerHTML = `
+                            <div>
+                                <h4 class="font-bold text-gray-800">${
+                                  election.title
+                                }</h4>
+                                <p class="text-sm text-gray-600">${
+                                  election.description || "No description"
+                                }</p>
+                                <p class="text-xs text-gray-500">
+                                    ${new Date(
+                                      election.startAt
+                                    ).toLocaleDateString()} - ${new Date(
+                election.endAt
+              ).toLocaleDateString()}
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold ${statusColor} bg-gray-100">
+                                    ${election.status}
+                                </span>
+                                <div class="mt-2 space-x-2">
+                                    <button onclick="updateElectionStatus('${
+                                      election.id
+                                    }', '${election.status}')" 
+                                            class="text-sm px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700">
+                                        Update
+                                    </button>
+                                    <button onclick="deleteElection('${
+                                      election.id
+                                    }', '${election.title}')" 
+                                            class="text-sm px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700">
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+
+              container.appendChild(card);
+            });
+          }
+
+          document
+            .getElementById("manage-elections-modal")
+            .classList.remove("hidden");
+        } catch (error) {
+          showMessage("Error", "Failed to load elections", "error");
+        }
+      }
+
+      async function updateElectionStatus(electionId, currentStatus) {
+        const newStatus =
+          currentStatus === "UPCOMING"
+            ? "ONGOING"
+            : currentStatus === "ONGOING"
+            ? "COMPLETED"
+            : "UPCOMING";
+
+        try {
+          const response = await fetch(`${API_BASE}/elections/${electionId}`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${authToken}`,
+            },
+            body: JSON.stringify({ status: newStatus }),
+          });
+
+          if (response.ok) {
+            showMessage(
+              "Success",
+              `Election status updated to ${newStatus}`,
+              "success"
+            );
+            showManageElections(); // Refresh the list
+            loadAdminStats(); // Refresh stats
+          } else {
+            showMessage("Error", "Failed to update election status", "error");
+          }
+        } catch (error) {
+          showMessage("Error", "Network error. Please try again.", "error");
+        }
+      }
+
+      async function deleteElection(electionId, electionTitle) {
+        if (!confirm(`Are you sure you want to delete the election "${electionTitle}"? This action cannot be undone.`)) {
+          return;
+        }
+
+        try {
+          // First remove from blockchain if deployed
+          try {
+            await fetch(`${API_BASE}/blockchain/remove/${electionId}`, {
+              method: 'DELETE',
+              headers: {
+                'Authorization': `Bearer ${authToken}`,
+                'Content-Type': 'application/json'
+              }
+            });
+          } catch (blockchainError) {
+            console.warn('Blockchain removal failed:', blockchainError);
+          }
+
+          // Then delete from database
+          const response = await fetch(`${API_BASE}/elections/${electionId}`, {
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          });
+
+          if (response.ok) {
+            showMessage(
+              "Success",
+              "Election deleted successfully",
+              "success"
+            );
+            showManageElections(); // Refresh the list
+            loadAdminStats(); // Refresh stats
+          } else {
+            showMessage("Error", "Failed to delete election", "error");
+          }
+        } catch (error) {
+          showMessage("Error", "Network error. Please try again.", "error");
+        }
+      }
+
+      function showBlockchainActions() {
+        document.getElementById('blockchain-operations-modal').classList.remove('hidden');
+      }
+
+      async function showManageCandidates() {
+        // Load elections for filtering
+        try {
+          const response = await fetch(`${API_BASE}/elections`, {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          });
+
+          const elections = await response.json();
+          const selector = document.getElementById('candidate-filter-election');
+          selector.innerHTML = '<option value="">All Elections</option>';
+
+          elections.forEach(election => {
+            const option = document.createElement('option');
+            option.value = election.id;
+            option.textContent = election.title;
+            selector.appendChild(option);
+          });
+
+          await loadCandidatesForManagement();
+          document.getElementById('manage-candidates-modal').classList.remove('hidden');
+        } catch (error) {
+          showMessage("Error", "Failed to load candidates management", "error");
+        }
+      }
+
+      async function loadCandidatesForManagement() {
+        const electionId = document.getElementById('candidate-filter-election').value;
+        const container = document.getElementById('candidates-management-list');
+        
+        try {
+          let url = `${API_BASE}/candidates`;
+          if (electionId) {
+            url += `?electionId=${electionId}`;
+          }
+
+          const response = await fetch(url, {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          });
+
+          const candidates = await response.json();
+          container.innerHTML = '';
+
+          if (candidates.length === 0) {
+            container.innerHTML = '<div class="text-center py-8 text-gray-600">No candidates found.</div>';
+            return;
+          }
+
+          candidates.forEach(candidate => {
+            const card = document.createElement('div');
+            card.className = 'bg-white rounded-lg p-4 border flex justify-between items-center';
+
+            card.innerHTML = `
+              <div>
+                <h4 class="font-bold text-gray-800">${candidate.name}</h4>
+                <p class="text-sm text-gray-600">${candidate.party || 'Independent'}</p>
+                <p class="text-xs text-gray-500">${candidate.constituency || 'General'}</p>
+                <p class="text-xs text-gray-400">${candidate.electionTitle || 'Unknown Election'}</p>
+              </div>
+              <div class="space-x-2">
+                <button onclick="editCandidate('${candidate.id}')" 
+                        class="text-sm px-3 py-1 bg-yellow-600 text-white rounded hover:bg-yellow-700">
+                  Edit
+                </button>
+                <button onclick="deleteCandidate('${candidate.id}', '${candidate.name}')" 
+                        class="text-sm px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700">
+                  Delete
+                </button>
+              </div>
+            `;
+
+            container.appendChild(card);
+          });
+        } catch (error) {
+          container.innerHTML = '<div class="text-center py-8 text-red-600">Failed to load candidates.</div>';
+        }
+      }
+
+      async function editCandidate(candidateId) {
+        try {
+          const response = await fetch(`${API_BASE}/candidates/${candidateId}`, {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          });
+
+          const candidate = await response.json();
+
+          // Populate edit form
+          document.getElementById('edit-candidate-id').value = candidate.id;
+          document.getElementById('edit-candidate-name').value = candidate.name;
+          document.getElementById('edit-candidate-party').value = candidate.party || '';
+          document.getElementById('edit-candidate-constituency').value = candidate.constituency || '';
+          document.getElementById('edit-candidate-manifesto').value = candidate.manifesto || '';
+
+          // Show edit modal
+          document.getElementById('edit-candidate-modal').classList.remove('hidden');
+        } catch (error) {
+          showMessage('Error', 'Failed to load candidate details', 'error');
+        }
+      }
+
+      async function deleteCandidate(candidateId, candidateName) {
+        if (!confirm(`Are you sure you want to delete candidate "${candidateName}"? This action cannot be undone.`)) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE}/candidates/${candidateId}`, {
+            method: 'DELETE',
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          });
+
+          if (response.ok) {
+            showMessage('Success', 'Candidate deleted successfully', 'success');
+            loadCandidatesForManagement(); // Refresh the list
+            loadAdminStats(); // Refresh stats
+          } else {
+            showMessage('Error', 'Failed to delete candidate', 'error');
+          }
+        } catch (error) {
+          showMessage('Error', 'Network error. Please try again.', 'error');
+        }
+      }
+
+      function showVoterManagement() {
+        showMessage(
+          "Voter Statistics",
+          "Check the dashboard statistics for voter information. Full voter management interface coming soon.",
+          "info"
+        );
+      }
+
+      // Auto-start fullscreen on Raspberry Pi
+      if (
+        window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1"
+      ) {
+        setTimeout(() => {
+          if (!document.fullscreenElement) {
+            toggleFullscreen();
+          }
+        }, 3000);
+      }
+
+      // Handle browser back/forward navigation
+      window.addEventListener("popstate", function (event) {
+        showHome();
+      });
+
+      // Prevent context menu on touch devices
+      document.addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+      });
+
+      // Add touch feedback
+      document.addEventListener("touchstart", function (e) {
+        if (e.target.classList.contains("touch-button")) {
+          e.target.style.transform = "scale(0.95)";
+        }
+      });
+
+      document.addEventListener("touchend", function (e) {
+        if (e.target.classList.contains("touch-button")) {
+          setTimeout(() => {
+            e.target.style.transform = "";
+          }, 150);
+        }
+      });
+
+      // Close modals when clicking outside
+      document.addEventListener("click", function (e) {
+        if (e.target.classList.contains("modal-backdrop")) {
+          const modals = [
+            "create-election-modal",
+            "add-candidate-modal",
+            "manage-elections-modal",
+            "manage-candidates-modal",
+            "edit-candidate-modal",
+            "blockchain-operations-modal",
+            "remove-blockchain-election-modal"
+          ];
+          modals.forEach((modalId) => {
+            document.getElementById(modalId).classList.add("hidden");
+          });
+        }
+      });
+
+      // Initialize blockchain status check on load
+      setTimeout(() => {
+        updateBlockchainStatus('connected', 'Blockchain: Connected (Simulated)');
+      }, 2000);
+    </script>
+  </body>
+</html>

@@ -1,34 +1,14 @@
-// src/index.ts
+// src/index.ts - Fixed version
 import dotenv from "dotenv";
-dotenv.config();
+dotenv.config({ quiet: true });
 
 import app from "./app.js";
 import prisma from "./prisma.js";
-import ganache from "ganache";
-import {BlockchainService} from "./blockchain/blockChainService.js";
 
 const PORT = Number(process.env.PORT ?? 8000);
-const GANACHE_PORT = Number(process.env.GANACHE_PORT ?? 8545);
 
-// --- Start Ganache programmatically ---
-async function startGanache() {
-  const server = ganache.server({
-    logging: { quiet: false }, // set true if you want logs hidden
-    wallet: { totalAccounts: 10, defaultBalance: 1000 },
-    chain: { chainId: 1337 },
-  });
-
-  return new Promise<void>((resolve, reject) => {
-    server.listen(GANACHE_PORT, (err) => {
-      if (err) {
-        console.error("Ganache failed to start:", err);
-        return reject(err);
-      }
-      console.log(`Ganache running on http://localhost:${GANACHE_PORT}`);
-      resolve();
-    });
-  });
-}
+// Simplified startup without Ganache auto-start to avoid µWS issues
+console.log("Starting Blockchain Voting System...");
 
 // --- Graceful shutdown ---
 const shutdown = async (signal: string) => {
@@ -65,25 +45,27 @@ process.on("uncaughtException", (err) => {
   shutdown("uncaughtException").catch(() => process.exit(1));
 });
 
-// --- Boot Ganache, Blockchain, then Express ---
+// --- Start Express Server ---
 let server: import("http").Server;
 
 (async () => {
   try {
-    // 1. Start Ganache
-    await startGanache();
+    // Initialize blockchain service manually (commented out to avoid µWS issues)
+    // await BlockchainService.init();
+    // console.log("✅ Blockchain service initialized");
 
-    // 2. Init Blockchain service (connect Web3 + optionally deploy contract)
-    await BlockchainService.init(); // Remove the parameters that aren't accepted
-    console.log("✅ Blockchain service initialized");
-
-    // 3. Start Express
+    // Start Express
     server = app.listen(PORT, () => {
       console.log(
         `🚀 Server listening on http://localhost:${PORT} (env=${process.env.NODE_ENV ?? "development"})`
       );
-      console.log(`📊 Ganache blockchain running on http://localhost:${GANACHE_PORT}`);
+      console.log("📊 Note: Ganache blockchain will be initialized on first blockchain operation");
       console.log("🗳️ Voting system ready!");
+      console.log("\n=== Access URLs ===");
+      console.log(`Frontend: http://localhost:${PORT}`);
+      console.log(`Health Check: http://localhost:${PORT}/health`);
+      console.log(`Admin Panel: http://localhost:${PORT}/#admin`);
+      console.log("==================\n");
     });
   } catch (err) {
     console.error("❌ Startup failed:", err);

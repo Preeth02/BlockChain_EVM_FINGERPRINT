@@ -1,6 +1,6 @@
 import express from 'express';
 import prisma from '../prisma.js';
-import voterAuth from '../middleware/voterAuth.js';
+import adminAuth from '../middleware/adminAuth.js';
 const router = express.Router();
 /** Create election */
 router.post('/', async (req, res) => {
@@ -67,7 +67,7 @@ router.get('/:id', async (req, res) => {
     res.json(e);
 });
 /** Get candidates for election (protected) */
-router.get('/:id/candidates', voterAuth, async (req, res) => {
+router.get('/:id/candidates', adminAuth, async (req, res) => {
     const electionId = req.params.id;
     const election = await prisma.election.findUnique({ where: { id: electionId } });
     if (!election)

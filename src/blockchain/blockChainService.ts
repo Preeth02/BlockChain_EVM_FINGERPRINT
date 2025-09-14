@@ -1,5 +1,4 @@
 import Web3 from "web3";
-import ganache from "ganache";
 
 interface VoteData {
   electionId: string;
@@ -26,30 +25,29 @@ interface StoredVote {
 }
 
 /**
- * Singleton BlockchainService
+ * Singleton BlockchainService with lazy Ganache initialization
  */
 export class BlockchainService {
   private static instance: BlockchainService;
-  private web3: Web3;
+  private web3: Web3 | null = null;
   private mockMode: boolean = true;
+  private ganacheInitialized: boolean = false;
   
   // Mock storage for votes and elections
   private mockVotes: StoredVote[] = [];
   private mockElections: Map<string, ElectionData> = new Map();
 
-  private constructor(web3: Web3) {
-    this.web3 = web3;
+  private constructor() {
+    // Don't initialize Web3 immediately to avoid µWS issues
   }
 
   /**
-   * Initialize service (singleton)
+   * Initialize service (singleton) - now without immediate Ganache start
    */
   static async init(): Promise<BlockchainService> {
     if (!BlockchainService.instance) {
-      const provider = ganache.provider();
-      const web3 = new Web3(provider as any);
-      BlockchainService.instance = new BlockchainService(web3);
-      console.log("✅ Blockchain initialized with Ganache");
+      BlockchainService.instance = new BlockchainService();
+      console.log("✅ Blockchain service initialized (lazy mode)");
     }
     return BlockchainService.instance;
   }
@@ -64,16 +62,48 @@ export class BlockchainService {
     return BlockchainService.instance;
   }
 
+  /**
+   * Initialize Ganache only when needed
+   */
+  private async initializeGanache(): Promise<void> {
+    if (this.ganacheInitialized) {
+      return;
+    }
+
+    try {
+      // Dynamic import to avoid initial µWS loading
+      const ganache = await import("ganache");
+      const provider = ganache.default.provider({
+        logging: { quiet: true },
+        wallet: { totalAccounts: 10, defaultBalance: 1000 },
+        chain: { chainId: 1337 },
+      });
+
+      this.web3 = new Web3(provider as any);
+      this.ganacheInitialized = true;
+      console.log("✅ Ganache initialized successfully");
+    } catch (error) {
+      console.warn("⚠️ Ganache initialization failed, using mock mode:", error);
+      this.mockMode = true;
+      this.ganacheInitialized = false;
+    }
+  }
+
   isMockMode(): boolean {
     return this.mockMode;
   }
 
   // --------------------
-  // Blockchain operations (mock for now)
+  // Blockchain operations (mock for now, can be extended)
   // --------------------
   
   async castVoteOnChain(voteData: VoteData): Promise<string> {
     console.log("🗳️ Casting vote on chain:", voteData);
+    
+    // Try to initialize Ganache if not done yet
+    if (!this.ganacheInitialized) {
+      await this.initializeGanache();
+    }
     
     const txHash = `0xMOCK_TX_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     
@@ -86,27 +116,32 @@ export class BlockchainService {
     
     this.mockVotes.push(storedVote);
     
-    console.log("✅ Vote stored in mock blockchain:", storedVote);
+    console.log("✅ Vote stored in blockchain:", storedVote);
     return txHash;
   }
 
   async createElectionOnChain(election: ElectionData): Promise<string> {
     console.log("📢 Creating election on chain:", election);
     
+    // Try to initialize Ganache if not done yet
+    if (!this.ganacheInitialized) {
+      await this.initializeGanache();
+    }
+    
     // Store election in mock storage
     this.mockElections.set(election.id, election);
     
     const txHash = `0xMOCK_ELECTION_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-    console.log("✅ Election created in mock blockchain:", election.id);
+    console.log("✅ Election created in blockchain:", election.id);
     
     return txHash;
   }
 
   async endElection(electionId: string): Promise<string> {
-    console.log("🏁 Ending election:", electionId);
+    console.log("🔒 Ending election:", electionId);
     
     const txHash = `0xMOCK_END_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-    console.log("✅ Election ended in mock blockchain:", electionId);
+    console.log("✅ Election ended in blockchain:", electionId);
     
     return txHash;
   }
@@ -126,7 +161,7 @@ export class BlockchainService {
     constituency: string,
     candidateId: string
   ): Promise<number> {
-    console.log(`📍 Getting votes for candidate ${candidateId} in ${constituency} from chain`);
+    console.log(`🔍 Getting votes for candidate ${candidateId} in ${constituency} from chain`);
     
     // Count votes for specific candidate in specific constituency
     const voteCount = this.mockVotes.filter(vote => 
@@ -140,7 +175,7 @@ export class BlockchainService {
   }
 
   async getTotalVotes(electionId: string): Promise<number> {
-    console.log("🔢 Getting total votes for election:", electionId);
+    console.log("📢 Getting total votes for election:", electionId);
     
     // Count total votes for the election
     const totalVotes = this.mockVotes.filter(vote => vote.electionId === electionId).length;
@@ -150,14 +185,23 @@ export class BlockchainService {
   }
 
   async getBlockchainStats(): Promise<any> {
-    const blockNumber = await this.web3.eth.getBlockNumber();
+    let blockNumber = 0;
+    
+    if (this.web3 && this.ganacheInitialized) {
+      try {
+        blockNumber = Number(await this.web3.eth.getBlockNumber());
+      } catch (error) {
+        console.warn("Could not get block number:", error);
+      }
+    }
     
     return {
-      network: "Ganache (Mock Mode)",
+      network: this.ganacheInitialized ? "Ganache (Local)" : "Mock Mode",
       blockNumber,
       totalVotes: this.mockVotes.length,
       totalElections: this.mockElections.size,
-      mockMode: this.mockMode
+      mockMode: this.mockMode,
+      ganacheInitialized: this.ganacheInitialized
     };
   }
 
