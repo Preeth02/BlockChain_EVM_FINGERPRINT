@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fingerprint Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 16px;
+            margin: 10px;
+            cursor: pointer;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        #output {
+            background: #f4f4f4;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .loading {
+            color: orange;
+        }
+        .success {
+            color: green;
+        }
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <h1>Fingerprint Sensor Test</h1>
+    
+    <div>
+        <button onclick="testStatus()">1. Test Status</button>
+        <button onclick="testEnroll()">2. Test Enroll</button>
+        <button onclick="testVerify()">3. Test Verify</button>
+        <button onclick="testCount()">4. Get Count</button>
+    </div>
+
+    <div id="output">Waiting for test...</div>
+
+    <script>
+        const output = document.getElementById('output');
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : type === 'loading' ? 'loading' : '';
+            output.innerHTML += `<div class="${className}">[${timestamp}] ${message}</div>`;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        async function testStatus() {
+            output.innerHTML = '';
+            log('Testing sensor status...', 'loading');
+            
+            try {
+                const response = await fetch('/api/v1/fingerprint/status');
+                const result = await response.json();
+                
+                if (result.success) {
+                    log('✅ Status: SUCCESS', 'success');
+                    log(JSON.stringify(result, null, 2), 'success');
+                } else {
+                    log('❌ Status: FAILED', 'error');
+                    log(JSON.stringify(result, null, 2), 'error');
+                }
+            } catch (error) {
+                log('❌ Error: ' + error.message, 'error');
+            }
+        }
+
+        async function testEnroll() {
+            output.innerHTML = '';
+            log('🟢 Starting enrollment test...', 'loading');
+            log('⏳ Waiting for Arduino to boot (3-4 seconds)...', 'loading');
+            log('📌 IMPORTANT: Place your finger on the sensor when prompted!', 'loading');
+            
+            try {
+                const response = await fetch('/api/v1/fingerprint/enroll', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ voterId: 'TEST_' + Date.now() })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    log('✅ Enrollment: SUCCESS', 'success');
+                    log('Fingerprint ID: ' + result.fingerprintId, 'success');
+                    log(JSON.stringify(result, null, 2), 'success');
+                } else {
+                    log('❌ Enrollment: FAILED', 'error');
+                    log(JSON.stringify(result, null, 2), 'error');
+                }
+            } catch (error) {
+                log('❌ Error: ' + error.message, 'error');
+            }
+        }
+
+        async function testVerify() {
+            output.innerHTML = '';
+            log('🔍 Starting verification test...', 'loading');
+            log('⏳ Waiting for Arduino to boot (3-4 seconds)...', 'loading');
+            log('📌 IMPORTANT: Place your finger on the sensor when prompted!', 'loading');
+            
+            try {
+                const response = await fetch('/api/v1/fingerprint/verify', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    log('✅ Verification: SUCCESS', 'success');
+                    log('Fingerprint ID: ' + result.fingerprintId, 'success');
+                    log('Confidence: ' + result.confidence + '%', 'success');
+                    log(JSON.stringify(result, null, 2), 'success');
+                } else {
+                    log('❌ Verification: FAILED', 'error');
+                    log(JSON.stringify(result, null, 2), 'error');
+                }
+            } catch (error) {
+                log('❌ Error: ' + error.message, 'error');
+            }
+        }
+
+        async function testCount() {
+            output.innerHTML = '';
+            log('📊 Getting template count...', 'loading');
+            
+            try {
+                const response = await fetch('/api/v1/fingerprint/count');
+                const result = await response.json();
+                
+                if (result.success) {
+                    log('✅ Count: SUCCESS', 'success');
+                    log('Stored fingerprints: ' + result.count, 'success');
+                    log(JSON.stringify(result, null, 2), 'success');
+                } else {
+                    log('❌ Count: FAILED', 'error');
+                    log(JSON.stringify(result, null, 2), 'error');
+                }
+            } catch (error) {
+                log('❌ Error: ' + error.message, 'error');
+            }
+        }
+
+        // Auto-test status on load
+        window.onload = () => {
+            testStatus();
+        };
+    </script>
+</body>
+</html>

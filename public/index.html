@@ -86,6 +86,20 @@
         border: 1px solid rgba(255, 255, 255, 0.3);
       }
 
+      .pulse-animation {
+        animation: pulse 2s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
       .fullscreen-btn {
         position: fixed;
         top: 20px;
@@ -225,8 +239,13 @@
                 <div class="flex items-center justify-center">
                   <i class="fas fa-lock text-red-600 text-2xl mr-3"></i>
                   <div>
-                    <h3 class="font-bold text-red-800 text-lg">Voting Mode Active</h3>
-                    <p class="text-red-700">System is locked for voting only. Registration is currently disabled.</p>
+                    <h3 class="font-bold text-red-800 text-lg">
+                      Voting Mode Active
+                    </h3>
+                    <p class="text-red-700">
+                      System is locked for voting only. Registration is
+                      currently disabled.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -822,7 +841,8 @@
                     id="voting-mode-toggle"
                     class="touch-button px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700"
                   >
-                    <i class="fas fa-lock mr-2"></i><span id="voting-mode-text">Enable Voting Mode</span>
+                    <i class="fas fa-lock mr-2"></i
+                    ><span id="voting-mode-text">Enable Voting Mode</span>
                   </button>
                   <button
                     onclick="logout()"
@@ -1143,7 +1163,9 @@
               >
                 <i class="fas fa-edit text-blue-600 text-2xl"></i>
               </div>
-              <h3 class="text-2xl font-bold text-gray-800">Manage Candidates</h3>
+              <h3 class="text-2xl font-bold text-gray-800">
+                Manage Candidates
+              </h3>
               <p class="text-gray-600">Update and remove candidates</p>
             </div>
 
@@ -1195,7 +1217,7 @@
 
             <form id="edit-candidate-form" class="space-y-4">
               <input type="hidden" id="edit-candidate-id" />
-              
+
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2"
                   >Candidate Name *</label
@@ -1274,14 +1296,24 @@
               >
                 <i class="fas fa-link text-purple-600 text-2xl"></i>
               </div>
-              <h3 class="text-2xl font-bold text-gray-800">Blockchain Operations</h3>
-              <p class="text-gray-600">Manage blockchain elections and contracts</p>
+              <h3 class="text-2xl font-bold text-gray-800">
+                Blockchain Operations
+              </h3>
+              <p class="text-gray-600">
+                Manage blockchain elections and contracts
+              </p>
             </div>
 
             <div class="space-y-4">
-              <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-4">
-                <h4 class="font-semibold text-gray-800 mb-2">Election Deployment</h4>
-                <p class="text-sm text-gray-600 mb-4">Deploy elections to blockchain for immutable voting</p>
+              <div
+                class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-4"
+              >
+                <h4 class="font-semibold text-gray-800 mb-2">
+                  Election Deployment
+                </h4>
+                <p class="text-sm text-gray-600 mb-4">
+                  Deploy elections to blockchain for immutable voting
+                </p>
                 <button
                   onclick="deployElectionsToBlockchain()"
                   class="touch-button w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
@@ -1290,9 +1322,15 @@
                 </button>
               </div>
 
-              <div class="bg-gradient-to-r from-green-50 to-blue-50 rounded-lg p-4">
-                <h4 class="font-semibold text-gray-800 mb-2">Blockchain Status</h4>
-                <p class="text-sm text-gray-600 mb-4">Check blockchain network status and connections</p>
+              <div
+                class="bg-gradient-to-r from-green-50 to-blue-50 rounded-lg p-4"
+              >
+                <h4 class="font-semibold text-gray-800 mb-2">
+                  Blockchain Status
+                </h4>
+                <p class="text-sm text-gray-600 mb-4">
+                  Check blockchain network status and connections
+                </p>
                 <button
                   onclick="checkBlockchainStatus()"
                   class="touch-button w-full py-3 bg-green-600 text-white rounded-lg hover:bg-green-700"
@@ -1301,9 +1339,15 @@
                 </button>
               </div>
 
-              <div class="bg-gradient-to-r from-red-50 to-orange-50 rounded-lg p-4">
-                <h4 class="font-semibold text-gray-800 mb-2">Remove from Blockchain</h4>
-                <p class="text-sm text-gray-600 mb-4">Remove completed elections from blockchain (irreversible)</p>
+              <div
+                class="bg-gradient-to-r from-red-50 to-orange-50 rounded-lg p-4"
+              >
+                <h4 class="font-semibold text-gray-800 mb-2">
+                  Remove from Blockchain
+                </h4>
+                <p class="text-sm text-gray-600 mb-4">
+                  Remove completed elections from blockchain (irreversible)
+                </p>
                 <button
                   onclick="showRemoveElectionFromBlockchain()"
                   class="touch-button w-full py-3 bg-red-600 text-white rounded-lg hover:bg-red-700"
@@ -1313,7 +1357,10 @@
               </div>
             </div>
 
-            <div id="blockchain-operations-status" class="mt-6 p-4 bg-gray-50 rounded-lg hidden">
+            <div
+              id="blockchain-operations-status"
+              class="mt-6 p-4 bg-gray-50 rounded-lg hidden"
+            >
               <!-- Status messages will appear here -->
             </div>
 
@@ -1333,17 +1380,21 @@
           id="remove-blockchain-election-modal"
           class="fixed inset-0 modal-backdrop bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
         >
-          <div
-            class="bg-white rounded-2xl p-8 max-w-2xl w-full mx-4"
-          >
+          <div class="bg-white rounded-2xl p-8 max-w-2xl w-full mx-4">
             <div class="text-center mb-6">
               <div
                 class="bg-red-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
               >
-                <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
+                <i
+                  class="fas fa-exclamation-triangle text-red-600 text-2xl"
+                ></i>
               </div>
-              <h3 class="text-2xl font-bold text-gray-800">Remove Election from Blockchain</h3>
-              <p class="text-red-600 font-semibold">⚠️ This action is irreversible!</p>
+              <h3 class="text-2xl font-bold text-gray-800">
+                Remove Election from Blockchain
+              </h3>
+              <p class="text-red-600 font-semibold">
+                ⚠️ This action is irreversible!
+              </p>
             </div>
 
             <div class="mb-6">
@@ -1361,10 +1412,15 @@
             <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
               <h4 class="font-semibold text-red-800 mb-2">⚠️ Warning</h4>
               <ul class="text-sm text-red-700 space-y-1">
-                <li>• This will permanently remove the election from the blockchain</li>
+                <li>
+                  • This will permanently remove the election from the
+                  blockchain
+                </li>
                 <li>• All voting records will be permanently deleted</li>
                 <li>• This action cannot be undone</li>
-                <li>• Only remove completed elections that are no longer needed</li>
+                <li>
+                  • Only remove completed elections that are no longer needed
+                </li>
               </ul>
             </div>
 
@@ -1428,16 +1484,264 @@
       // API Configuration
       const API_BASE = "/api/v1";
 
+      // API Configuration
+      // const API_BASE = "/api/v1";
+      let registeredFingerprintId = null;
+
+      // Check if fingerprint sensor is connected
+      async function checkFingerprintSensor() {
+        try {
+          console.log("Checking fingerprint sensor status...");
+          const response = await fetch(`${API_BASE}/fingerprint/status`);
+          const result = await response.json();
+
+          console.log("Sensor status:", result);
+
+          if (result.success) {
+            updateBlockchainStatus("connected", "Fingerprint: Connected");
+            return true;
+          } else {
+            updateBlockchainStatus("disconnected", "Fingerprint: Disconnected");
+            console.error("Sensor not available:", result);
+            return false;
+          }
+        } catch (error) {
+          console.error("Fingerprint sensor check failed:", error);
+          updateBlockchainStatus("disconnected", "Fingerprint: Error");
+          return false;
+        }
+      }
+
+      // Register fingerprint during voter registration
+      async function registerFingerprint() {
+        const btn = document.getElementById("register-fingerprint-btn");
+        const status = document.getElementById("fingerprint-status");
+        const submitBtn = document.getElementById("submit-registration-btn");
+
+        // Check sensor availability
+        const sensorAvailable = await checkFingerprintSensor();
+        if (!sensorAvailable) {
+          status.innerHTML =
+            '<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> Fingerprint sensor not connected.</div>';
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML =
+          '<i class="fas fa-spinner fa-spin mr-2"></i>Initializing...';
+        status.innerHTML =
+          '<div class="text-blue-600 pulse-animation"><i class="fas fa-clock mr-1"></i> Initializing sensor (3-4 seconds)...</div>';
+
+        try {
+          // Create temporary voter ID for enrollment
+          const tempVoterId = "TEMP_" + Date.now();
+
+          status.innerHTML =
+            '<div class="text-yellow-600 pulse-animation"><i class="fas fa-fingerprint mr-1"></i> Please place your finger on the sensor...</div>';
+
+          const response = await fetch("/api/v1/fingerprint/enroll", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ voterId: tempVoterId }),
+          });
+
+          const result = await response.json();
+
+          if (response.ok && result.success) {
+            registeredFingerprintId = result.fingerprintId;
+
+            status.innerHTML = `<div class="text-green-600"><i class="fas fa-check-circle mr-1"></i> Fingerprint registered successfully! ID: ${result.fingerprintId}</div>`;
+            btn.innerHTML = '<i class="fas fa-check mr-2"></i>Registered ✓';
+            btn.className =
+              "touch-button w-full px-6 py-4 bg-green-600 text-white rounded-lg";
+
+            // Enable submit button
+            submitBtn.disabled = false;
+            submitBtn.classList.remove("bg-gray-400");
+            submitBtn.classList.add("bg-green-600");
+          } else {
+            throw new Error(result.message || "Registration failed");
+          }
+        } catch (error) {
+          status.innerHTML = `<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> ${error.message}</div>`;
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-fingerprint mr-2"></i>Try Again';
+        }
+      }
+      // Authenticate using fingerprint
+      async function authenticateFingerprint() {
+        const icon = document.getElementById("fingerprint-scanner-icon");
+        const status = document.getElementById("fingerprint-auth-status");
+        const btn = document.getElementById("scan-fingerprint-btn");
+
+        const sensorAvailable = await checkFingerprintSensor();
+        if (!sensorAvailable) {
+          status.innerHTML =
+            '<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> Fingerprint sensor not connected.</div>';
+          return;
+        }
+
+        btn.disabled = true;
+        icon.className = "fas fa-spinner fa-spin text-blue-600 text-4xl";
+        status.innerHTML =
+          '<div class="text-blue-600 fingerprint-scan-animation"><i class="fas fa-fingerprint mr-1"></i> Scanning fingerprint...</div>';
+
+        try {
+          const response = await fetch(`${API_BASE}/fingerprint/verify`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+          });
+
+          const result = await response.json();
+
+          if (response.ok && result.success) {
+            status.innerHTML = `<div class="text-green-600"><i class="fas fa-check-circle mr-1"></i> Authentication successful! Confidence: ${result.confidence}%</div>`;
+            icon.className = "fas fa-check-circle text-green-600 text-4xl";
+
+            // Store auth token
+            authToken = result.token;
+
+            // Redirect to voting screen
+            setTimeout(() => authenticateUser(result.voter), 1000);
+          } else {
+            throw new Error(result.message || "Authentication failed");
+          }
+        } catch (error) {
+          icon.className = "fas fa-fingerprint text-red-600 text-4xl";
+          status.innerHTML = `<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> ${error.message}</div>`;
+          btn.disabled = false;
+        }
+      }
+
+      // Update voter registration form submission
+      // document
+      //   .getElementById("voter-registration-form")
+      //   .addEventListener("submit", async function (e) {
+      //     e.preventDefault();
+
+      //     if (!registeredFingerprintId) {
+      //       showMessage(
+      //         "Fingerprint Required",
+      //         "Please register your fingerprint before submitting.",
+      //         "error"
+      //       );
+      //       return;
+      //     }
+
+      //     const formData = {
+      //       fullName: document.getElementById("voter-name").value,
+      //       email: document.getElementById("voter-email").value || null,
+      //       phone: document.getElementById("voter-phone").value || null,
+      //       location: document.getElementById("voter-location").value,
+      //       password: document.getElementById("voter-password").value || null,
+      //       fingerprintTemplate: registeredFingerprintId.toString(), // Store as encrypted key
+      //     };
+
+      //     try {
+      //       const response = await fetch(`${API_BASE}/voters`, {
+      //         method: "POST",
+      //         headers: { "Content-Type": "application/json" },
+      //         body: JSON.stringify(formData),
+      //       });
+
+      //       const result = await response.json();
+
+      //       if (response.ok) {
+      //         showMessage(
+      //           "Registration Successful",
+      //           `Voter registered successfully! Your ID: ${result.voterIdentifier}`,
+      //           "success"
+      //         );
+      //         clearForm("voter-registration-form");
+      //         registeredFingerprintId = null;
+      //         setTimeout(() => {
+      //           closeMessage();
+      //           showHome();
+      //         }, 3000);
+      //       } else {
+      //         showMessage(
+      //           "Registration Failed",
+      //           result.error || "Failed to register voter",
+      //           "error"
+      //         );
+      //       }
+      //     } catch (error) {
+      //       showMessage("Error", "Network error. Please try again.", "error");
+      //     }
+      //   });
+
+      document
+        .getElementById("voter-registration-form")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          // Get fingerprint ID from the stored attribute
+          const fingerprintId = this.getAttribute("data-fingerprint-id");
+
+          if (!fingerprintId) {
+            showMessage(
+              "Fingerprint Required",
+              "Please register your fingerprint before submitting.",
+              "error"
+            );
+            return;
+          }
+
+          const formData = {
+            fullName: document.getElementById("voter-name").value,
+            email: document.getElementById("voter-email").value || null,
+            phone: document.getElementById("voter-phone").value || null,
+            location: document.getElementById("voter-location").value,
+            password: document.getElementById("voter-password").value || null,
+            fingerprintTemplate: fingerprintId.toString(), // Use the actual fingerprint ID
+          };
+
+          try {
+            const response = await fetch(`${API_BASE}/voters`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(formData),
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+              showMessage(
+                "Registration Successful",
+                `Voter registered successfully! Your ID: ${result.voterIdentifier}`,
+                "success"
+              );
+              clearForm("voter-registration-form");
+              // Clear the stored fingerprint ID
+              this.removeAttribute("data-fingerprint-id");
+              setTimeout(() => {
+                closeMessage();
+                showHome();
+              }, 3000);
+            } else {
+              showMessage(
+                "Registration Failed",
+                result.error || "Failed to register voter",
+                "error"
+              );
+            }
+          } catch (error) {
+            showMessage("Error", "Network error. Please try again.", "error");
+          }
+        });
+
       // Initialize app
       document.addEventListener("DOMContentLoaded", function () {
         console.log("DOM loaded, initializing app...");
         // Check if voting-only mode is enabled
         checkVotingMode();
-        
+
         setTimeout(() => {
           document.getElementById("loading-screen").classList.add("hidden");
           document.getElementById("main-nav").classList.remove("hidden");
-          document.getElementById("blockchain-status").classList.remove("hidden");
+          document
+            .getElementById("blockchain-status")
+            .classList.remove("hidden");
           showHome();
           console.log("App initialized successfully");
         }, 1500);
@@ -1446,45 +1750,51 @@
       // Voting Mode Management
       function checkVotingMode() {
         // In a real implementation, this would check the backend
-        const storedMode = localStorage.getItem('votingOnlyMode') === 'true';
+        const storedMode = localStorage.getItem("votingOnlyMode") === "true";
         setVotingOnlyMode(storedMode);
       }
 
       function setVotingOnlyMode(enabled) {
         votingOnlyMode = enabled;
-        const alert = document.getElementById('voting-mode-alert');
-        const registerBtn = document.getElementById('register-voter-btn');
-        const adminBtn = document.getElementById('admin-nav-btn');
-        const toggleBtn = document.getElementById('voting-mode-toggle');
-        const toggleText = document.getElementById('voting-mode-text');
+        const alert = document.getElementById("voting-mode-alert");
+        const registerBtn = document.getElementById("register-voter-btn");
+        const adminBtn = document.getElementById("admin-nav-btn");
+        const toggleBtn = document.getElementById("voting-mode-toggle");
+        const toggleText = document.getElementById("voting-mode-text");
 
         if (enabled) {
-          alert.classList.remove('hidden');
+          alert.classList.remove("hidden");
           registerBtn.disabled = true;
-          registerBtn.classList.add('opacity-50', 'cursor-not-allowed');
-          adminBtn.classList.add('hidden');
-          if (toggleText) toggleText.textContent = 'Disable Voting Mode';
-          if (toggleBtn) toggleBtn.className = toggleBtn.className.replace('bg-red-600', 'bg-green-600').replace('hover:bg-red-700', 'hover:bg-green-700');
-          localStorage.setItem('votingOnlyMode', 'true');
+          registerBtn.classList.add("opacity-50", "cursor-not-allowed");
+          adminBtn.classList.add("hidden");
+          if (toggleText) toggleText.textContent = "Disable Voting Mode";
+          if (toggleBtn)
+            toggleBtn.className = toggleBtn.className
+              .replace("bg-red-600", "bg-green-600")
+              .replace("hover:bg-red-700", "hover:bg-green-700");
+          localStorage.setItem("votingOnlyMode", "true");
         } else {
-          alert.classList.add('hidden');
+          alert.classList.add("hidden");
           registerBtn.disabled = false;
-          registerBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-          adminBtn.classList.remove('hidden');
-          if (toggleText) toggleText.textContent = 'Enable Voting Mode';
-          if (toggleBtn) toggleBtn.className = toggleBtn.className.replace('bg-green-600', 'bg-red-600').replace('hover:bg-green-700', 'hover:bg-red-700');
-          localStorage.setItem('votingOnlyMode', 'false');
+          registerBtn.classList.remove("opacity-50", "cursor-not-allowed");
+          adminBtn.classList.remove("hidden");
+          if (toggleText) toggleText.textContent = "Enable Voting Mode";
+          if (toggleBtn)
+            toggleBtn.className = toggleBtn.className
+              .replace("bg-green-600", "bg-red-600")
+              .replace("hover:bg-green-700", "hover:bg-red-700");
+          localStorage.setItem("votingOnlyMode", "false");
         }
       }
 
       function toggleVotingOnlyMode() {
         setVotingOnlyMode(!votingOnlyMode);
         showMessage(
-          votingOnlyMode ? 'Voting Mode Enabled' : 'Voting Mode Disabled',
-          votingOnlyMode 
-            ? 'System is now locked for voting only. Registration is disabled.' 
-            : 'Registration and all features are now available.',
-          'success'
+          votingOnlyMode ? "Voting Mode Enabled" : "Voting Mode Disabled",
+          votingOnlyMode
+            ? "System is now locked for voting only. Registration is disabled."
+            : "Registration and all features are now available.",
+          "success"
         );
       }
 
@@ -1531,10 +1841,10 @@
         if (form) {
           form.reset();
           // Clear any specific fields that might not be cleared by reset()
-          const inputs = form.querySelectorAll('input, textarea, select');
-          inputs.forEach(input => {
-            if (input.type !== 'submit' && input.type !== 'button') {
-              input.value = '';
+          const inputs = form.querySelectorAll("input, textarea, select");
+          inputs.forEach((input) => {
+            if (input.type !== "submit" && input.type !== "button") {
+              input.value = "";
             }
           });
         }
@@ -1566,9 +1876,9 @@
       function showVoterRegistration() {
         if (votingOnlyMode) {
           showMessage(
-            'Registration Disabled',
-            'Voter registration is currently disabled. The system is in voting-only mode.',
-            'error'
+            "Registration Disabled",
+            "Voter registration is currently disabled. The system is in voting-only mode.",
+            "error"
           );
           return;
         }
@@ -1625,15 +1935,17 @@
 
       // Blockchain Operations
       function updateBlockchainStatus(status, message) {
-        const statusElement = document.getElementById('blockchain-text');
+        const statusElement = document.getElementById("blockchain-text");
         if (statusElement) {
           statusElement.innerHTML = `<i class="fas fa-link mr-2"></i>${message}`;
         }
       }
 
       async function deployElectionsToBlockchain() {
-        const statusDiv = document.getElementById('blockchain-operations-status');
-        statusDiv.classList.remove('hidden');
+        const statusDiv = document.getElementById(
+          "blockchain-operations-status"
+        );
+        statusDiv.classList.remove("hidden");
         statusDiv.innerHTML = `
           <div class="flex items-center">
             <i class="fas fa-spinner fa-spin text-blue-600 mr-2"></i>
@@ -1643,11 +1955,11 @@
 
         try {
           const response = await fetch(`${API_BASE}/blockchain/deploy`, {
-            method: 'POST',
+            method: "POST",
             headers: {
-              'Authorization': `Bearer ${authToken}`,
-              'Content-Type': 'application/json'
-            }
+              Authorization: `Bearer ${authToken}`,
+              "Content-Type": "application/json",
+            },
           });
 
           const result = await response.json();
@@ -1657,12 +1969,17 @@
               <div class="text-green-600">
                 <i class="fas fa-check-circle mr-2"></i>
                 Elections successfully deployed to blockchain!
-                <br><small class="text-gray-600">Contract Address: ${result.contractAddress || 'Generated'}</small>
+                <br><small class="text-gray-600">Contract Address: ${
+                  result.contractAddress || "Generated"
+                }</small>
               </div>
             `;
-            updateBlockchainStatus('connected', 'Blockchain: Connected & Deployed');
+            updateBlockchainStatus(
+              "connected",
+              "Blockchain: Connected & Deployed"
+            );
           } else {
-            throw new Error(result.message || 'Deployment failed');
+            throw new Error(result.message || "Deployment failed");
           }
         } catch (error) {
           statusDiv.innerHTML = `
@@ -1675,8 +1992,10 @@
       }
 
       async function checkBlockchainStatus() {
-        const statusDiv = document.getElementById('blockchain-operations-status');
-        statusDiv.classList.remove('hidden');
+        const statusDiv = document.getElementById(
+          "blockchain-operations-status"
+        );
+        statusDiv.classList.remove("hidden");
         statusDiv.innerHTML = `
           <div class="flex items-center">
             <i class="fas fa-spinner fa-spin text-blue-600 mr-2"></i>
@@ -1687,8 +2006,8 @@
         try {
           const response = await fetch(`${API_BASE}/blockchain/status`, {
             headers: {
-              'Authorization': `Bearer ${authToken}`
-            }
+              Authorization: `Bearer ${authToken}`,
+            },
           });
 
           const result = await response.json();
@@ -1697,17 +2016,20 @@
             statusDiv.innerHTML = `
               <div class="text-green-600">
                 <i class="fas fa-check-circle mr-2"></i>
-                Blockchain Status: ${result.status || 'Connected'}
+                Blockchain Status: ${result.status || "Connected"}
                 <br><small class="text-gray-600">
-                  Network: ${result.network || 'Local'} | 
-                  Block Height: ${result.blockHeight || 'N/A'} |
-                  Gas Price: ${result.gasPrice || 'N/A'}
+                  Network: ${result.network || "Local"} | 
+                  Block Height: ${result.blockHeight || "N/A"} |
+                  Gas Price: ${result.gasPrice || "N/A"}
                 </small>
               </div>
             `;
-            updateBlockchainStatus('connected', `Blockchain: ${result.status || 'Connected'}`);
+            updateBlockchainStatus(
+              "connected",
+              `Blockchain: ${result.status || "Connected"}`
+            );
           } else {
-            throw new Error(result.message || 'Status check failed');
+            throw new Error(result.message || "Status check failed");
           }
         } catch (error) {
           statusDiv.innerHTML = `
@@ -1716,150 +2038,288 @@
               Status check failed: ${error.message}
             </div>
           `;
-          updateBlockchainStatus('disconnected', 'Blockchain: Disconnected');
+          updateBlockchainStatus("disconnected", "Blockchain: Disconnected");
         }
       }
 
       function showRemoveElectionFromBlockchain() {
         loadElectionsForBlockchainRemoval();
-        closeModal('blockchain-operations-modal');
-        document.getElementById('remove-blockchain-election-modal').classList.remove('hidden');
+        closeModal("blockchain-operations-modal");
+        document
+          .getElementById("remove-blockchain-election-modal")
+          .classList.remove("hidden");
       }
 
       async function loadElectionsForBlockchainRemoval() {
         try {
           const response = await fetch(`${API_BASE}/elections`, {
             headers: {
-              'Authorization': `Bearer ${authToken}`
-            }
+              Authorization: `Bearer ${authToken}`,
+            },
           });
 
           const elections = await response.json();
-          const selector = document.getElementById('blockchain-election-selector');
-          selector.innerHTML = '<option value="">Choose an election...</option>';
+          const selector = document.getElementById(
+            "blockchain-election-selector"
+          );
+          selector.innerHTML =
+            '<option value="">Choose an election...</option>';
 
           // Only show completed elections
-          const completedElections = elections.filter(e => e.status === 'COMPLETED');
-          
-          completedElections.forEach(election => {
-            const option = document.createElement('option');
+          const completedElections = elections.filter(
+            (e) => e.status === "COMPLETED"
+          );
+
+          completedElections.forEach((election) => {
+            const option = document.createElement("option");
             option.value = election.id;
             option.textContent = `${election.title} (${election.status})`;
             selector.appendChild(option);
           });
 
           if (completedElections.length === 0) {
-            selector.innerHTML = '<option value="">No completed elections available</option>';
+            selector.innerHTML =
+              '<option value="">No completed elections available</option>';
           }
         } catch (error) {
-          showMessage('Error', 'Failed to load elections', 'error');
+          showMessage("Error", "Failed to load elections", "error");
         }
       }
 
       async function confirmRemoveElectionFromBlockchain() {
-        const electionId = document.getElementById('blockchain-election-selector').value;
-        
+        const electionId = document.getElementById(
+          "blockchain-election-selector"
+        ).value;
+
         if (!electionId) {
-          showMessage('No Selection', 'Please select an election to remove', 'error');
+          showMessage(
+            "No Selection",
+            "Please select an election to remove",
+            "error"
+          );
           return;
         }
 
         try {
-          const response = await fetch(`${API_BASE}/blockchain/remove/${electionId}`, {
-            method: 'DELETE',
-            headers: {
-              'Authorization': `Bearer ${authToken}`,
-              'Content-Type': 'application/json'
+          const response = await fetch(
+            `${API_BASE}/blockchain/remove/${electionId}`,
+            {
+              method: "DELETE",
+              headers: {
+                Authorization: `Bearer ${authToken}`,
+                "Content-Type": "application/json",
+              },
             }
-          });
+          );
 
           const result = await response.json();
 
           if (response.ok && result.success) {
             showMessage(
-              'Election Removed',
-              'Election has been permanently removed from the blockchain.',
-              'success'
+              "Election Removed",
+              "Election has been permanently removed from the blockchain.",
+              "success"
             );
-            closeModal('remove-blockchain-election-modal');
+            closeModal("remove-blockchain-election-modal");
           } else {
-            throw new Error(result.message || 'Removal failed');
+            throw new Error(result.message || "Removal failed");
           }
         } catch (error) {
-          showMessage('Removal Failed', error.message, 'error');
+          showMessage("Removal Failed", error.message, "error");
         }
       }
 
       // Fingerprint simulation functions
-      function registerFingerprint() {
+      // function registerFingerprint() {
+      //   const btn = document.getElementById("register-fingerprint-btn");
+      //   const status = document.getElementById("fingerprint-status");
+
+      //   btn.disabled = true;
+      //   btn.innerHTML =
+      //     '<i class="fas fa-spinner fa-spin mr-2"></i>Scanning...';
+      //   status.innerHTML =
+      //     '<div class="text-yellow-600"><i class="fas fa-spinner fa-spin mr-1"></i> Please place your finger on the sensor...</div>';
+
+      //   // Simulate fingerprint scan
+      //   setTimeout(() => {
+      //     const success = Math.random() > 0.1; // 90% success rate
+      //     if (success) {
+      //       status.innerHTML =
+      //         '<div class="text-green-600"><i class="fas fa-check-circle mr-1"></i> Fingerprint registered successfully!</div>';
+      //       btn.innerHTML = '<i class="fas fa-check mr-2"></i>Registered';
+      //       btn.className =
+      //         "touch-button mt-4 px-6 py-3 bg-green-600 text-white rounded-lg";
+
+      //       // Store the fingerprint template for form submission
+      //       document
+      //         .getElementById("voter-registration-form")
+      //         .setAttribute(
+      //           "data-fingerprint-template",
+      //           "simulated_template_" + Date.now()
+      //         );
+      //     } else {
+      //       status.innerHTML =
+      //         '<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> Registration failed. Please try again.</div>';
+      //       btn.disabled = false;
+      //       btn.innerHTML = '<i class="fas fa-fingerprint mr-2"></i>Try Again';
+      //     }
+      //   }, 3000);
+      // }
+
+      // function authenticateFingerprint() {
+      //   const icon = document.getElementById("fingerprint-scanner-icon");
+      //   const status = document.getElementById("fingerprint-auth-status");
+
+      //   icon.className = "fas fa-spinner fa-spin text-blue-600 text-3xl";
+      //   status.innerHTML =
+      //     '<div class="text-blue-600"><i class="fas fa-spinner fa-spin mr-1"></i> Scanning fingerprint...</div>';
+
+      //   // Simulate fingerprint authentication
+      //   setTimeout(() => {
+      //     const success = Math.random() > 0.2; // 80% success rate
+      //     if (success) {
+      //       status.innerHTML =
+      //         '<div class="text-green-600"><i class="fas fa-check-circle mr-1"></i> Authentication successful!</div>';
+      //       icon.className = "fas fa-check-circle text-green-600 text-3xl";
+
+      //       // Simulate successful authentication
+      //       setTimeout(() => {
+      //         authenticateUser({
+      //           id: "voter-" + Date.now(),
+      //           fullName: "John Doe",
+      //           location: "District A",
+      //           hasVoted: false,
+      //         });
+      //       }, 1000);
+      //     } else {
+      //       status.innerHTML =
+      //         '<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> Authentication failed. Please try alternative method.</div>';
+      //       icon.className = "fas fa-fingerprint text-red-600 text-3xl";
+      //     }
+      //   }, 3000);
+      // }
+
+      // ✅ REAL FINGERPRINT REGISTRATION
+      async function registerFingerprint() {
         const btn = document.getElementById("register-fingerprint-btn");
         const status = document.getElementById("fingerprint-status");
 
+        // Check sensor availability first
+        try {
+          const sensorCheck = await fetch(`${API_BASE}/fingerprint/status`);
+          const sensorResult = await sensorCheck.json();
+
+          if (!sensorResult.success) {
+            status.innerHTML =
+              '<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> Fingerprint sensor not connected.</div>';
+            return;
+          }
+        } catch (error) {
+          status.innerHTML =
+            '<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> Cannot connect to fingerprint sensor.</div>';
+          return;
+        }
+
         btn.disabled = true;
         btn.innerHTML =
-          '<i class="fas fa-spinner fa-spin mr-2"></i>Scanning...';
+          '<i class="fas fa-spinner fa-spin mr-2"></i>Initializing...';
         status.innerHTML =
-          '<div class="text-yellow-600"><i class="fas fa-spinner fa-spin mr-1"></i> Please place your finger on the sensor...</div>';
+          '<div class="text-blue-600 pulse-animation"><i class="fas fa-clock mr-1"></i> Initializing sensor (3-4 seconds)...</div>';
 
-        // Simulate fingerprint scan
-        setTimeout(() => {
-          const success = Math.random() > 0.1; // 90% success rate
-          if (success) {
-            status.innerHTML =
-              '<div class="text-green-600"><i class="fas fa-check-circle mr-1"></i> Fingerprint registered successfully!</div>';
-            btn.innerHTML = '<i class="fas fa-check mr-2"></i>Registered';
+        try {
+          // Create temporary voter ID for enrollment
+          const tempVoterId = "TEMP_" + Date.now();
+
+          status.innerHTML =
+            '<div class="text-yellow-600 pulse-animation"><i class="fas fa-fingerprint mr-1"></i> Please place your finger on the sensor...</div>';
+
+          const response = await fetch(`${API_BASE}/fingerprint/enroll`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ voterId: tempVoterId }),
+          });
+
+          const result = await response.json();
+
+          if (response.ok && result.success) {
+            registeredFingerprintId = result.fingerprintId;
+
+            status.innerHTML = `<div class="text-green-600"><i class="fas fa-check-circle mr-1"></i> Fingerprint registered successfully! ID: ${result.fingerprintId}</div>`;
+            btn.innerHTML = '<i class="fas fa-check mr-2"></i>Registered ✓';
             btn.className =
               "touch-button mt-4 px-6 py-3 bg-green-600 text-white rounded-lg";
 
-            // Store the fingerprint template for form submission
+            // Store the fingerprint ID for form submission
             document
               .getElementById("voter-registration-form")
-              .setAttribute(
-                "data-fingerprint-template",
-                "simulated_template_" + Date.now()
-              );
+              .setAttribute("data-fingerprint-id", result.fingerprintId);
           } else {
-            status.innerHTML =
-              '<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> Registration failed. Please try again.</div>';
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-fingerprint mr-2"></i>Try Again';
+            throw new Error(result.message || "Registration failed");
           }
-        }, 3000);
+        } catch (error) {
+          status.innerHTML = `<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> ${error.message}</div>`;
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-fingerprint mr-2"></i>Try Again';
+        }
       }
 
-      function authenticateFingerprint() {
+      // ✅ REAL FINGERPRINT AUTHENTICATION
+      async function authenticateFingerprint() {
         const icon = document.getElementById("fingerprint-scanner-icon");
         const status = document.getElementById("fingerprint-auth-status");
 
+        // Check sensor availability
+        try {
+          const sensorCheck = await fetch(`${API_BASE}/fingerprint/status`);
+          const sensorResult = await sensorCheck.json();
+
+          if (!sensorResult.success) {
+            status.innerHTML =
+              '<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> Fingerprint sensor not connected.</div>';
+            return;
+          }
+        } catch (error) {
+          status.innerHTML =
+            '<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> Cannot connect to fingerprint sensor.</div>';
+          return;
+        }
+
         icon.className = "fas fa-spinner fa-spin text-blue-600 text-3xl";
         status.innerHTML =
-          '<div class="text-blue-600"><i class="fas fa-spinner fa-spin mr-1"></i> Scanning fingerprint...</div>';
+          '<div class="text-blue-600"><i class="fas fa-spinner fa-spin mr-1"></i> Waiting for Arduino (3-4 seconds)...</div>';
 
-        // Simulate fingerprint authentication
-        setTimeout(() => {
-          const success = Math.random() > 0.2; // 80% success rate
-          if (success) {
+        try {
+          setTimeout(() => {
             status.innerHTML =
-              '<div class="text-green-600"><i class="fas fa-check-circle mr-1"></i> Authentication successful!</div>';
+              '<div class="text-yellow-600 pulse-animation"><i class="fas fa-fingerprint mr-1"></i> Place your finger on the sensor...</div>';
+          }, 3000);
+
+          const response = await fetch(`${API_BASE}/fingerprint/verify`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+          });
+
+          const result = await response.json();
+
+          if (response.ok && result.success) {
+            status.innerHTML = `<div class="text-green-600"><i class="fas fa-check-circle mr-1"></i> Authentication successful! Confidence: ${result.confidence}%</div>`;
             icon.className = "fas fa-check-circle text-green-600 text-3xl";
 
-            // Simulate successful authentication
+            // Store auth token
+            authToken = result.token;
+
+            // Redirect to voting screen
             setTimeout(() => {
-              authenticateUser({
-                id: "voter-" + Date.now(),
-                fullName: "John Doe",
-                location: "District A",
-                hasVoted: false,
-              });
+              authenticateUser(result.voter);
             }, 1000);
           } else {
-            status.innerHTML =
-              '<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> Authentication failed. Please try alternative method.</div>';
-            icon.className = "fas fa-fingerprint text-red-600 text-3xl";
+            throw new Error(result.message || "Authentication failed");
           }
-        }, 3000);
+        } catch (error) {
+          icon.className = "fas fa-fingerprint text-red-600 text-3xl";
+          status.innerHTML = `<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-1"></i> ${error.message}</div>`;
+        }
       }
-
       // Authentication Functions
       function authenticateUser(userData) {
         currentUser = userData;
@@ -1924,7 +2384,7 @@
                 `Voter registered successfully! Your ID: ${result.voterIdentifier}`,
                 "success"
               );
-              clearForm('voter-registration-form');
+              clearForm("voter-registration-form");
               setTimeout(() => {
                 closeMessage();
                 showHome();
@@ -1965,7 +2425,7 @@
             if (response.ok && result.ok) {
               authToken = result.token;
               authenticateUser(result.voter);
-              clearForm('password-auth-form');
+              clearForm("password-auth-form");
             } else {
               showMessage(
                 "Authentication Failed",
@@ -2022,13 +2482,17 @@
         .addEventListener("submit", async function (e) {
           e.preventDefault();
 
-          const submitBtn = document.getElementById('create-election-submit-btn');
+          const submitBtn = document.getElementById(
+            "create-election-submit-btn"
+          );
           submitBtn.disabled = true;
-          submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Creating...';
+          submitBtn.innerHTML =
+            '<i class="fas fa-spinner fa-spin mr-2"></i>Creating...';
 
           const formData = {
             title: document.getElementById("election-title-input").value,
-            description: document.getElementById("election-description-input").value,
+            description: document.getElementById("election-description-input")
+              .value,
             startAt: document.getElementById("election-start-input").value,
             endAt: document.getElementById("election-end-input").value,
           };
@@ -2049,15 +2513,18 @@
             if (response.ok) {
               // Deploy to blockchain automatically
               try {
-                await fetch(`${API_BASE}/blockchain/deploy/election/${result.election.id}`, {
-                  method: 'POST',
-                  headers: {
-                    'Authorization': `Bearer ${authToken}`,
-                    'Content-Type': 'application/json'
+                await fetch(
+                  `${API_BASE}/blockchain/deploy/election/${result.election.id}`,
+                  {
+                    method: "POST",
+                    headers: {
+                      Authorization: `Bearer ${authToken}`,
+                      "Content-Type": "application/json",
+                    },
                   }
-                });
+                );
               } catch (blockchainError) {
-                console.warn('Blockchain deployment failed:', blockchainError);
+                console.warn("Blockchain deployment failed:", blockchainError);
               }
 
               showMessage(
@@ -2079,7 +2546,8 @@
             showMessage("Error", "Network error. Please try again.", "error");
           } finally {
             submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class="fas fa-plus mr-2"></i>Create Election';
+            submitBtn.innerHTML =
+              '<i class="fas fa-plus mr-2"></i>Create Election';
           }
         });
 
@@ -2089,16 +2557,23 @@
         .addEventListener("submit", async function (e) {
           e.preventDefault();
 
-          const submitBtn = document.getElementById('add-candidate-submit-btn');
+          const submitBtn = document.getElementById("add-candidate-submit-btn");
           submitBtn.disabled = true;
-          submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Adding...';
+          submitBtn.innerHTML =
+            '<i class="fas fa-spinner fa-spin mr-2"></i>Adding...';
 
           const formData = {
             name: document.getElementById("candidate-name-input").value,
-            party: document.getElementById("candidate-party-input").value || null,
-            constituency: document.getElementById("candidate-constituency-input").value || null,
-            manifesto: document.getElementById("candidate-manifesto-input").value || null,
-            electionId: document.getElementById("candidate-election-select").value,
+            party:
+              document.getElementById("candidate-party-input").value || null,
+            constituency:
+              document.getElementById("candidate-constituency-input").value ||
+              null,
+            manifesto:
+              document.getElementById("candidate-manifesto-input").value ||
+              null,
+            electionId: document.getElementById("candidate-election-select")
+              .value,
           };
 
           try {
@@ -2133,7 +2608,8 @@
             showMessage("Error", "Network error. Please try again.", "error");
           } finally {
             submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class="fas fa-user-plus mr-2"></i>Add Candidate';
+            submitBtn.innerHTML =
+              '<i class="fas fa-user-plus mr-2"></i>Add Candidate';
           }
         });
 
@@ -2143,23 +2619,31 @@
         .addEventListener("submit", async function (e) {
           e.preventDefault();
 
-          const candidateId = document.getElementById("edit-candidate-id").value;
+          const candidateId =
+            document.getElementById("edit-candidate-id").value;
           const formData = {
             name: document.getElementById("edit-candidate-name").value,
-            party: document.getElementById("edit-candidate-party").value || null,
-            constituency: document.getElementById("edit-candidate-constituency").value || null,
-            manifesto: document.getElementById("edit-candidate-manifesto").value || null,
+            party:
+              document.getElementById("edit-candidate-party").value || null,
+            constituency:
+              document.getElementById("edit-candidate-constituency").value ||
+              null,
+            manifesto:
+              document.getElementById("edit-candidate-manifesto").value || null,
           };
 
           try {
-            const response = await fetch(`${API_BASE}/candidates/${candidateId}`, {
-              method: "PUT",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${authToken}`,
-              },
-              body: JSON.stringify(formData),
-            });
+            const response = await fetch(
+              `${API_BASE}/candidates/${candidateId}`,
+              {
+                method: "PUT",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${authToken}`,
+                },
+                body: JSON.stringify(formData),
+              }
+            );
 
             const result = await response.json();
 
@@ -2771,7 +3255,11 @@
       }
 
       async function deleteElection(electionId, electionTitle) {
-        if (!confirm(`Are you sure you want to delete the election "${electionTitle}"? This action cannot be undone.`)) {
+        if (
+          !confirm(
+            `Are you sure you want to delete the election "${electionTitle}"? This action cannot be undone.`
+          )
+        ) {
           return;
         }
 
@@ -2779,14 +3267,14 @@
           // First remove from blockchain if deployed
           try {
             await fetch(`${API_BASE}/blockchain/remove/${electionId}`, {
-              method: 'DELETE',
+              method: "DELETE",
               headers: {
-                'Authorization': `Bearer ${authToken}`,
-                'Content-Type': 'application/json'
-              }
+                Authorization: `Bearer ${authToken}`,
+                "Content-Type": "application/json",
+              },
             });
           } catch (blockchainError) {
-            console.warn('Blockchain removal failed:', blockchainError);
+            console.warn("Blockchain removal failed:", blockchainError);
           }
 
           // Then delete from database
@@ -2798,11 +3286,7 @@
           });
 
           if (response.ok) {
-            showMessage(
-              "Success",
-              "Election deleted successfully",
-              "success"
-            );
+            showMessage("Success", "Election deleted successfully", "success");
             showManageElections(); // Refresh the list
             loadAdminStats(); // Refresh stats
           } else {
@@ -2814,7 +3298,9 @@
       }
 
       function showBlockchainActions() {
-        document.getElementById('blockchain-operations-modal').classList.remove('hidden');
+        document
+          .getElementById("blockchain-operations-modal")
+          .classList.remove("hidden");
       }
 
       async function showManageCandidates() {
@@ -2827,27 +3313,31 @@
           });
 
           const elections = await response.json();
-          const selector = document.getElementById('candidate-filter-election');
+          const selector = document.getElementById("candidate-filter-election");
           selector.innerHTML = '<option value="">All Elections</option>';
 
-          elections.forEach(election => {
-            const option = document.createElement('option');
+          elections.forEach((election) => {
+            const option = document.createElement("option");
             option.value = election.id;
             option.textContent = election.title;
             selector.appendChild(option);
           });
 
           await loadCandidatesForManagement();
-          document.getElementById('manage-candidates-modal').classList.remove('hidden');
+          document
+            .getElementById("manage-candidates-modal")
+            .classList.remove("hidden");
         } catch (error) {
           showMessage("Error", "Failed to load candidates management", "error");
         }
       }
 
       async function loadCandidatesForManagement() {
-        const electionId = document.getElementById('candidate-filter-election').value;
-        const container = document.getElementById('candidates-management-list');
-        
+        const electionId = document.getElementById(
+          "candidate-filter-election"
+        ).value;
+        const container = document.getElementById("candidates-management-list");
+
         try {
           let url = `${API_BASE}/candidates`;
           if (electionId) {
@@ -2861,30 +3351,40 @@
           });
 
           const candidates = await response.json();
-          container.innerHTML = '';
+          container.innerHTML = "";
 
           if (candidates.length === 0) {
-            container.innerHTML = '<div class="text-center py-8 text-gray-600">No candidates found.</div>';
+            container.innerHTML =
+              '<div class="text-center py-8 text-gray-600">No candidates found.</div>';
             return;
           }
 
-          candidates.forEach(candidate => {
-            const card = document.createElement('div');
-            card.className = 'bg-white rounded-lg p-4 border flex justify-between items-center';
+          candidates.forEach((candidate) => {
+            const card = document.createElement("div");
+            card.className =
+              "bg-white rounded-lg p-4 border flex justify-between items-center";
 
             card.innerHTML = `
               <div>
                 <h4 class="font-bold text-gray-800">${candidate.name}</h4>
-                <p class="text-sm text-gray-600">${candidate.party || 'Independent'}</p>
-                <p class="text-xs text-gray-500">${candidate.constituency || 'General'}</p>
-                <p class="text-xs text-gray-400">${candidate.electionTitle || 'Unknown Election'}</p>
+                <p class="text-sm text-gray-600">${
+                  candidate.party || "Independent"
+                }</p>
+                <p class="text-xs text-gray-500">${
+                  candidate.constituency || "General"
+                }</p>
+                <p class="text-xs text-gray-400">${
+                  candidate.electionTitle || "Unknown Election"
+                }</p>
               </div>
               <div class="space-x-2">
                 <button onclick="editCandidate('${candidate.id}')" 
                         class="text-sm px-3 py-1 bg-yellow-600 text-white rounded hover:bg-yellow-700">
                   Edit
                 </button>
-                <button onclick="deleteCandidate('${candidate.id}', '${candidate.name}')" 
+                <button onclick="deleteCandidate('${candidate.id}', '${
+              candidate.name
+            }')" 
                         class="text-sm px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700">
                   Delete
                 </button>
@@ -2894,56 +3394,72 @@
             container.appendChild(card);
           });
         } catch (error) {
-          container.innerHTML = '<div class="text-center py-8 text-red-600">Failed to load candidates.</div>';
+          container.innerHTML =
+            '<div class="text-center py-8 text-red-600">Failed to load candidates.</div>';
         }
       }
 
       async function editCandidate(candidateId) {
         try {
-          const response = await fetch(`${API_BASE}/candidates/${candidateId}`, {
-            headers: {
-              Authorization: `Bearer ${authToken}`,
-            },
-          });
+          const response = await fetch(
+            `${API_BASE}/candidates/${candidateId}`,
+            {
+              headers: {
+                Authorization: `Bearer ${authToken}`,
+              },
+            }
+          );
 
           const candidate = await response.json();
 
           // Populate edit form
-          document.getElementById('edit-candidate-id').value = candidate.id;
-          document.getElementById('edit-candidate-name').value = candidate.name;
-          document.getElementById('edit-candidate-party').value = candidate.party || '';
-          document.getElementById('edit-candidate-constituency').value = candidate.constituency || '';
-          document.getElementById('edit-candidate-manifesto').value = candidate.manifesto || '';
+          document.getElementById("edit-candidate-id").value = candidate.id;
+          document.getElementById("edit-candidate-name").value = candidate.name;
+          document.getElementById("edit-candidate-party").value =
+            candidate.party || "";
+          document.getElementById("edit-candidate-constituency").value =
+            candidate.constituency || "";
+          document.getElementById("edit-candidate-manifesto").value =
+            candidate.manifesto || "";
 
           // Show edit modal
-          document.getElementById('edit-candidate-modal').classList.remove('hidden');
+          document
+            .getElementById("edit-candidate-modal")
+            .classList.remove("hidden");
         } catch (error) {
-          showMessage('Error', 'Failed to load candidate details', 'error');
+          showMessage("Error", "Failed to load candidate details", "error");
         }
       }
 
       async function deleteCandidate(candidateId, candidateName) {
-        if (!confirm(`Are you sure you want to delete candidate "${candidateName}"? This action cannot be undone.`)) {
+        if (
+          !confirm(
+            `Are you sure you want to delete candidate "${candidateName}"? This action cannot be undone.`
+          )
+        ) {
           return;
         }
 
         try {
-          const response = await fetch(`${API_BASE}/candidates/${candidateId}`, {
-            method: 'DELETE',
-            headers: {
-              Authorization: `Bearer ${authToken}`,
-            },
-          });
+          const response = await fetch(
+            `${API_BASE}/candidates/${candidateId}`,
+            {
+              method: "DELETE",
+              headers: {
+                Authorization: `Bearer ${authToken}`,
+              },
+            }
+          );
 
           if (response.ok) {
-            showMessage('Success', 'Candidate deleted successfully', 'success');
+            showMessage("Success", "Candidate deleted successfully", "success");
             loadCandidatesForManagement(); // Refresh the list
             loadAdminStats(); // Refresh stats
           } else {
-            showMessage('Error', 'Failed to delete candidate', 'error');
+            showMessage("Error", "Failed to delete candidate", "error");
           }
         } catch (error) {
-          showMessage('Error', 'Network error. Please try again.', 'error');
+          showMessage("Error", "Network error. Please try again.", "error");
         }
       }
 
@@ -3002,7 +3518,7 @@
             "manage-candidates-modal",
             "edit-candidate-modal",
             "blockchain-operations-modal",
-            "remove-blockchain-election-modal"
+            "remove-blockchain-election-modal",
           ];
           modals.forEach((modalId) => {
             document.getElementById(modalId).classList.add("hidden");
@@ -3012,7 +3528,10 @@
 
       // Initialize blockchain status check on load
       setTimeout(() => {
-        updateBlockchainStatus('connected', 'Blockchain: Connected (Simulated)');
+        updateBlockchainStatus(
+          "connected",
+          "Blockchain: Connected (Simulated)"
+        );
       }, 2000);
     </script>
   </body>

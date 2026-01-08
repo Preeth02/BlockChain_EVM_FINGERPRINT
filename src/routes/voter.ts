@@ -1,13 +1,16 @@
+// src/routes/voter.ts
 import express from 'express';
-import bcrypt from 'bcryptjs';
 import prisma from '../prisma.js';
 import { signVoterToken } from '../utils/jwt.js';
 import { nanoid } from 'nanoid';
+import { encryptFingerprintId, verifyFingerprintId } from '../utils/fingerprintEncryption.js';
+import bcrypt from 'bcryptjs';
 
 const router = express.Router();
 
 /**
  * Register a voter with fingerprint support
+ * Stores encrypted fingerprint ID
  */
 router.post('/', async (req, res) => {
   try {
@@ -15,8 +18,18 @@ router.post('/', async (req, res) => {
     if (!fullName) return res.status(400).json({ error: 'fullName required' });
 
     const voterIdentifier = `VOTER-${nanoid(10)}`;
-    const fingerprintHash = fingerprintTemplate ? await bcrypt.hash(fingerprintTemplate, 12) : null;
+    
+    // Encrypt fingerprint ID if provided
+    const fingerprintHash = fingerprintTemplate 
+      ? encryptFingerprintId(fingerprintTemplate) 
+      : null;
+    
     const passwordHash = password ? await bcrypt.hash(password, 12) : null;
+
+    console.log(`📝 Registering voter: ${fullName}`);
+    if (fingerprintHash) {
+      console.log(`🔐 Fingerprint ID ${fingerprintTemplate} encrypted and stored`);
+    }
 
     const created = await prisma.voter.create({
       data: {
@@ -31,52 +44,27 @@ router.post('/', async (req, res) => {
       },
     });
 
+    console.log(`✅ Voter registered: ${created.voterIdentifier}`);
+
     return res.status(201).json({
       id: created.id,
       voterIdentifier: created.voterIdentifier,
       fullName: created.fullName,
+      message: fingerprintHash 
+        ? 'Voter registered with fingerprint authentication'
+        : 'Voter registered successfully'
     });
   } catch (err: any) {
-    console.error(err);
+    console.error('❌ Registration error:', err);
     if (err?.code === 'P2002')
-      return res.status(409).json({ error: 'Unique constraint failed' });
+      return res.status(409).json({ error: 'Email or phone already exists' });
     return res.status(500).json({ error: 'Server error' });
   }
 });
 
 /**
- * Get fingerprint templates for authentication
- */
-router.get('/fingerprint-templates', async (req, res) => {
-  try {
-    const voters = await prisma.voter.findMany({
-      where: { 
-        isRegistered: true,
-        fingerprintHash: { not: null }
-      },
-      select: { 
-        id: true, 
-        voterIdentifier: true,
-        fingerprintHash: true 
-      },
-    });
-
-    // Return templates in format expected by fingerprint service
-    const templates = voters.map(voter => ({
-      user_id: voter.id,
-      voter_identifier: voter.voterIdentifier,
-      template: voter.fingerprintHash // In practice, you'd decrypt/process this
-    }));
-
-    return res.json({ templates });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: 'Server error' });
-  }
-});
-
-/**
- * Verify voter (biometric or password)
+ * Verify voter (fingerprint or password)
+ * Works with encrypted fingerprint IDs
  */
 router.post('/verify', async (req, res) => {
   try {
@@ -85,35 +73,66 @@ router.post('/verify', async (req, res) => {
       return res.status(400).json({ error: 'Provide fingerprintTemplate or password' });
 
     let voter = null;
+    
+    // If email is provided, search by email first
     if (email) {
       voter = await prisma.voter.findUnique({ where: { email } });
       if (!voter) return res.status(404).json({ error: 'Voter not found' });
+
+      // Verify password if provided
+      if (password && voter.passwordHash) {
+        const passwordMatch = await bcrypt.compare(password, voter.passwordHash);
+        if (!passwordMatch) {
+          return res.status(401).json({ error: 'Invalid password' });
+        }
+      } else if (password) {
+        return res.status(401).json({ error: 'No password set for this voter' });
+      }
     } else {
+      // Search through all voters
       const voters = await prisma.voter.findMany({
         where: { isRegistered: true },
-        select: { id: true, fingerprintHash: true, passwordHash: true },
       });
 
       if (fingerprintTemplate) {
+        console.log(`🔍 Verifying fingerprint template: ${fingerprintTemplate}`);
+        
+        // Try to match encrypted fingerprint
         for (const v of voters) {
-          if (v.fingerprintHash && await bcrypt.compare(fingerprintTemplate, v.fingerprintHash)) {
-            voter = await prisma.voter.findUnique({ where: { id: v.id } });
-            break;
+          if (v.fingerprintHash) {
+            try {
+              if (verifyFingerprintId(fingerprintTemplate, v.fingerprintHash)) {
+                voter = v;
+                console.log(`✅ Fingerprint matched voter: ${v.fullName}`);
+                break;
+              }
+            } catch (error) {
+              console.warn(`⚠️ Could not verify fingerprint for voter ${v.id}`);
+              continue;
+            }
           }
         }
       } else if (password) {
+        // Password verification without email
         for (const v of voters) {
           if (v.passwordHash && await bcrypt.compare(password, v.passwordHash)) {
-            voter = await prisma.voter.findUnique({ where: { id: v.id } });
+            voter = v;
+            console.log(`✅ Password matched voter: ${v.fullName}`);
             break;
           }
         }
       }
     }
 
-    if (!voter) return res.status(401).json({ error: 'Verification failed' });
+    if (!voter) {
+      console.log(`❌ Verification failed - no matching voter found`);
+      return res.status(401).json({ error: 'Verification failed' });
+    }
 
     const token = signVoterToken({ voterId: voter.id });
+    
+    console.log(`✅ Voter verified successfully: ${voter.fullName}`);
+    
     return res.json({
       ok: true,
       token,
@@ -125,7 +144,7 @@ router.post('/verify', async (req, res) => {
       },
     });
   } catch (err) {
-    console.error(err);
+    console.error('❌ Verification error:', err);
     return res.status(500).json({ error: 'Server error' });
   }
 });
